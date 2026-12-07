@@ -1,10 +1,10 @@
-package com.example.myfinance.utils
+package com.sajith.myfinance.utils
 
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import com.example.myfinance.models.Transaction
-import com.example.myfinance.models.TransactionType
+import com.sajith.myfinance.models.Transaction
+import com.sajith.myfinance.models.TransactionType
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.io.File
@@ -16,6 +16,12 @@ class TransactionManager(private val context: Context) {
     private val filename = "transactions.json"
 
     init {
+        loadTransactions()
+    }
+
+    /** Re-reads the saved file, picking up changes made by other screens. */
+    fun reload() {
+        transactions.clear()
         loadTransactions()
     }
 
@@ -33,7 +39,8 @@ class TransactionManager(private val context: Context) {
     }
 
     fun deleteTransaction(transactionId: Long) {
-        transactions.removeIf { it.id == transactionId }
+        // Kotlin's removeAll works on every Android version (removeIf needs Android 7+)
+        transactions.removeAll { it.id == transactionId }
         saveTransactions()
     }
 

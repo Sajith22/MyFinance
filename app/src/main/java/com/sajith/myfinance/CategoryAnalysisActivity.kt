@@ -1,4 +1,4 @@
-package com.example.myfinance
+package com.sajith.myfinance
 
 import android.os.Bundle
 import android.view.MenuItem
@@ -8,11 +8,11 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.myfinance.adapters.CategoryAdapter
-import com.example.myfinance.models.CategorySummary
-import com.example.myfinance.models.TransactionType
-import com.example.myfinance.utils.PrefsManager
-import com.example.myfinance.utils.TransactionManager
+import com.sajith.myfinance.adapters.CategoryAdapter
+import com.sajith.myfinance.models.CategorySummary
+import com.sajith.myfinance.models.TransactionType
+import com.sajith.myfinance.utils.PrefsManager
+import com.sajith.myfinance.utils.TransactionManager
 import java.util.Calendar
 import kotlin.collections.filter
 

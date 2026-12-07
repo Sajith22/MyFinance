@@ -1,23 +1,27 @@
-package com.example.myfinance
+package com.sajith.myfinance
 
+import android.Manifest
 import android.app.AlertDialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.myfinance.adapters.TransactionAdapter
-import com.example.myfinance.models.TransactionType
-import com.example.myfinance.utils.PrefsManager
-import com.example.myfinance.utils.TransactionManager
+import com.sajith.myfinance.adapters.TransactionAdapter
+import com.sajith.myfinance.models.TransactionType
+import com.sajith.myfinance.utils.PrefsManager
+import com.sajith.myfinance.utils.TransactionManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import java.util.Calendar
@@ -27,6 +31,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var transactionManager: TransactionManager
     private lateinit var prefsManager: PrefsManager
     private lateinit var transactionAdapter: TransactionAdapter
+
+    // The budget alert last shown, so the same alert isn't repeated every time Home opens
+    private var lastBudgetAlert: String? = null
+
+    // Android 13+ needs the user's permission before the app can show budget alerts
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,12 +61,27 @@ class MainActivity : AppCompatActivity() {
         findViewById<FloatingActionButton>(R.id.buttonAddTransaction).setOnClickListener {
             startActivity(Intent(this, AddTransactionActivity::class.java))
         }
+
+        requestNotificationPermission()
     }
 
     override fun onResume() {
         super.onResume()
+        // Other screens save changes to the file, so re-read it before showing data
+        transactionManager.reload()
+        findViewById<BottomNavigationView>(R.id.bottomNavigation)
+            .menu.findItem(R.id.navigation_home).isChecked = true
         loadTransactions()
         updateBalanceAndBudget()
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     private fun setupMenuOptions() {
@@ -167,14 +193,20 @@ class MainActivity : AppCompatActivity() {
                 showBudgetAlert("You're approaching your monthly budget limit!")
             } else if (currentMonthExpenses >= monthlyBudget) {
                 showBudgetAlert("You've exceeded your monthly budget!")
+            } else {
+                lastBudgetAlert = null
             }
         } else {
             progressBar.progress = 0
             findViewById<TextView>(R.id.textViewBudgetStatus).text = "No budget set"
+            lastBudgetAlert = null
         }
     }
 
     private fun showBudgetAlert(message: String) {
+        if (message == lastBudgetAlert) return
+        lastBudgetAlert = message
+
         // Create and show notification
         val channelId = "budget_alert_channel"
         val notificationId = 1001

@@ -1,4 +1,4 @@
-package com.example.myfinance
+package com.sajith.myfinance
 
 import android.os.Bundle
 import android.view.MenuItem
@@ -6,7 +6,7 @@ import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.Toast
-import com.example.myfinance.utils.PrefsManager
+import com.sajith.myfinance.utils.PrefsManager
 import com.google.android.material.textfield.TextInputEditText
 
 

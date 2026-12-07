@@ -4,17 +4,13 @@ A personal finance tracker for Android, written in Kotlin. Record your income an
 
 Built as a second-year university project for a Mobile Application Development module.
 
-**[⬇ Download the APK (v1.0.0)](https://github.com/Sajith22/MyFinance/releases/latest)**
+**[⬇ Download the latest APK](https://github.com/Sajith22/MyFinance/releases/latest)**
 
-<!--
 ## Screenshots
 
-To add screenshots: create a `screenshots/` folder, add PNGs with these names, then remove this comment's start and end lines.
-
-| Home | Add transaction | Analysis | Budget |
-|:---:|:---:|:---:|:---:|
-| <img src="screenshots/home.png" width="200"> | <img src="screenshots/add.png" width="200"> | <img src="screenshots/analysis.png" width="200"> | <img src="screenshots/budget.png" width="200"> |
--->
+| Home | Add transaction | Analysis | Budget | Settings |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="screenshots/home.jpg" width="160" alt="Home screen with balance and monthly budget"> | <img src="screenshots/add.jpg" width="160" alt="Add transaction form"> | <img src="screenshots/analysis.jpg" width="160" alt="Spending by category"> | <img src="screenshots/budget.jpg" width="160" alt="Monthly budget and currency setup"> | <img src="screenshots/settings.jpg" width="160" alt="Settings with data export and import"> |
 
 ## Features
 
@@ -22,14 +18,15 @@ To add screenshots: create a `screenshots/` folder, add PNGs with these names, t
 - **Transactions.** Add, edit and delete income and expense entries, each with a title, amount, category and date (picked from a calendar). Delete asks you to confirm first.
 - **Categories.** Income uses Salary, Freelance, Investments, Gift and Other. Expenses use Food, Transport, Bills, Entertainment, Shopping, Health, Education and Other.
 - **Spending analysis.** Breaks down expenses by category with amounts and percentages. You can filter by This Month, Last Month, This Year or All Time.
-- **Monthly budget.** Set a budget and choose a currency (USD, EUR, GBP, JPY, CAD, AUD, INR or LKR). The app sends a notification when you reach 90% of the budget and again when you go over it.
-- **Backup.** Export all transactions to a JSON file you choose the location of.
+- **Monthly budget.** Set a budget and choose a currency (USD, EUR, GBP, JPY, CAD, AUD, INR or LKR). The app sends a notification when you reach 90% of the budget and again when you go over it (it asks for notification permission on Android 13+).
+- **Backup and restore.** Export all transactions to a JSON file, and import it again later or on another phone.
+- **Navigation.** A bottom menu on every main screen: Home, Analysis, Budget and Settings.
 
 ## Install
 
-1. On your Android phone (Android 5.0 or newer), open the [latest release](https://github.com/Sajith22/MyFinance/releases/latest) and download `MyFinance-v1.0.0.apk`.
+1. On your Android phone (Android 5.0 or newer), open the [latest release](https://github.com/Sajith22/MyFinance/releases/latest) and download the `.apk` file under **Assets**.
 2. Open the downloaded file. Android will ask you to allow installing apps from this source; allow it.
-3. If you already have an older app called "My Finance" installed, uninstall it first.
+3. If you installed v1.0.0, uninstall it first. From v1.1.0 the app has a new package name, so the two would appear side by side.
 
 The app isn't on the Google Play Store, so Android shows a warning for apps installed this way. That's expected.
 
@@ -46,17 +43,17 @@ The app isn't on the Google Play Store, so Android shows a warning for apps inst
 ## Project structure
 
 ```
-app/src/main/java/com/example/myfinance/
+app/src/main/java/com/sajith/myfinance/
 ├── MainActivity.kt              Dashboard: balance, budget progress, transaction list
 ├── AddTransactionActivity.kt    Add or edit a transaction
 ├── CategoryAnalysisActivity.kt  Spending by category, with time filters
 ├── BudgetSetupActivity.kt       Monthly budget and currency
-├── SettingsActivity.kt          Data export
-├── BaseNavigationActivity.kt    Shared bottom navigation and back handling
+├── SettingsActivity.kt          Backup export and import
+├── BaseNavigationActivity.kt    Shared bottom navigation
 ├── adapters/                    RecyclerView adapters for transactions and categories
 ├── models/                      Transaction, Category, CategorySummary
 └── utils/
-    ├── TransactionManager.kt    Loads, saves and exports transactions (JSON file)
+    ├── TransactionManager.kt    Loads, saves, exports and imports transactions (JSON file)
     └── PrefsManager.kt          Budget and currency settings
 ```
 
@@ -74,10 +71,21 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Or open the f
 
 ## Known limitations
 
-- **Import Data** in Settings is not implemented yet; the button does nothing.
-- On Android 13 and newer, the app doesn't ask for notification permission, so budget alerts only appear if you enable notifications for the app in system settings.
-- Deleting a transaction crashes on Android 5 and 6 (it uses an API added in Android 7).
 - Data is stored only on the device. Uninstalling the app deletes it, so export a backup first.
+- Importing a backup replaces all current transactions rather than merging them (the app asks you to confirm first).
+
+## Changelog
+
+**v1.1.0**
+- New package name `com.sajith.myfinance`.
+- Fixed: new or edited transactions didn't appear on Home until the app was restarted, and deleting a transaction could erase ones added in the meantime.
+- Fixed: deleting a transaction crashed on Android 5 and 6.
+- Bottom menu added to the Analysis, Budget and Settings screens.
+- Asks for notification permission on Android 13+ so budget alerts work; each alert is sent once instead of every time Home opens.
+- Import asks for confirmation and accepts backups that some phones don't label as JSON.
+
+**v1.0.0**
+- First release.
 
 ## Author
 

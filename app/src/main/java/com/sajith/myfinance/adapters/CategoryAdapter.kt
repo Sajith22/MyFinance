@@ -1,4 +1,4 @@
-package com.example.myfinance.adapters
+package com.sajith.myfinance.adapters
 
 import android.view.LayoutInflater
 import android.view.View
@@ -6,8 +6,8 @@ import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.example.myfinance.R
-import com.example.myfinance.models.CategorySummary
+import com.sajith.myfinance.R
+import com.sajith.myfinance.models.CategorySummary
 
 class CategoryAdapter(
     private var categories: List<CategorySummary>,

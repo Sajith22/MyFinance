@@ -1,4 +1,4 @@
-package com.example.myfinance.models
+package com.sajith.myfinance.models
 
 data class Transaction(
     val id: Long = System.currentTimeMillis(),

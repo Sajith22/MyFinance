@@ -1,4 +1,4 @@
-package com.example.myfinance
+package com.sajith.myfinance
 
 import android.app.DatePickerDialog
 import android.os.Bundle
@@ -10,9 +10,9 @@ import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.myfinance.models.Transaction
-import com.example.myfinance.models.TransactionType
-import com.example.myfinance.utils.TransactionManager
+import com.sajith.myfinance.models.Transaction
+import com.sajith.myfinance.models.TransactionType
+import com.sajith.myfinance.utils.TransactionManager
 import com.google.android.material.textfield.TextInputEditText
 import java.text.SimpleDateFormat
 import java.util.Calendar

@@ -1,4 +1,4 @@
-package com.example.myfinance
+package com.sajith.myfinance
 
 import org.junit.Test
 

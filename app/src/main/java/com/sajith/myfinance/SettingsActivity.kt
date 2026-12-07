@@ -1,6 +1,7 @@
-package com.example.myfinance
+package com.sajith.myfinance
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -9,7 +10,7 @@ import android.widget.Button
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.example.myfinance.utils.TransactionManager
+import com.sajith.myfinance.utils.TransactionManager
 
 class SettingsActivity : BaseNavigationActivity() {
 
@@ -85,11 +86,23 @@ class SettingsActivity : BaseNavigationActivity() {
     }
 
     private fun importData() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "application/json"
-        }
-        openDocumentLauncher.launch(intent)
+        AlertDialog.Builder(this)
+            .setTitle("Import Data")
+            .setMessage("Importing a backup replaces all your current transactions. Continue?")
+            .setPositiveButton("Choose file") { _, _ ->
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    // Some phones don't label .json files as JSON, so accept similar types too
+                    type = "*/*"
+                    putExtra(
+                        Intent.EXTRA_MIME_TYPES,
+                        arrayOf("application/json", "application/octet-stream", "text/plain")
+                    )
+                }
+                openDocumentLauncher.launch(intent)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun importDataFromUri(uri: Uri) {

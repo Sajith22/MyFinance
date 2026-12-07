@@ -1,4 +1,4 @@
-package com.example.myfinance.adapters
+package com.sajith.myfinance.adapters
 
 import android.graphics.PorterDuff
 import android.view.LayoutInflater
@@ -9,10 +9,10 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import com.example.myfinance.R
-import com.example.myfinance.models.Transaction
-import com.example.myfinance.models.TransactionType
-import com.example.myfinance.utils.PrefsManager
+import com.sajith.myfinance.R
+import com.sajith.myfinance.models.Transaction
+import com.sajith.myfinance.models.TransactionType
+import com.sajith.myfinance.utils.PrefsManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
