@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light Blue Theme -->
+    <color name="colorPrimary">#03A9F4</color>         <!-- Light Blue 500 -->
+    <color name="colorPrimaryDark">#0288D1</color>     <!-- Light Blue 700 -->
+    <color name="colorPrimaryLight">#B3E5FC</color>    <!-- Light Blue 100 -->
+    <color name="colorAccent">#00BCD4</color>          <!-- Cyan 500 -->
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="gray">#757575</color>
+    <color name="lightGray">#EEEEEE</color>
+
+    <!-- Transaction colors -->
+    <color name="income">#4CAF50</color>               <!-- Green -->
+    <color name="expense">#F44336</color>              <!-- Red -->
+</resources>

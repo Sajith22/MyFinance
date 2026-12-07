@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">My Finance</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="analysis">Analysis</string>
+    <string name="budget">Budget</string>
+    <string name="home">Home</string>
+    <string name="settings">Settings</string>
+</resources>
