@@ -12,31 +12,27 @@ import android.os.Bundle
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.sajith.myfinance.adapters.TransactionAdapter
-import com.sajith.myfinance.models.Transaction
-import com.sajith.myfinance.models.TransactionType
-import com.sajith.myfinance.utils.PrefsManager
+import com.sajith.myfinance.domain.BudgetAlert
+import com.sajith.myfinance.ui.AddTransactionViewModel
+import com.sajith.myfinance.ui.HomeUiState
+import com.sajith.myfinance.ui.HomeViewModel
+import com.sajith.myfinance.ui.collectWhileStarted
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
-import kotlinx.coroutines.launch
-import java.util.Calendar
+import kotlinx.coroutines.flow.filterNotNull
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var prefsManager: PrefsManager
+    private val viewModel: HomeViewModel by viewModels { HomeViewModel.Factory }
     private lateinit var transactionAdapter: TransactionAdapter
-
-    // The budget alert last shown, so the same alert isn't repeated every time Home opens
-    private var lastBudgetAlert: String? = null
 
     // Android 13+ needs the user's permission before the app can show budget alerts
     private val notificationPermissionLauncher =
@@ -51,42 +47,31 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
         supportActionBar?.title = "My Finance"
 
-        prefsManager = PrefsManager(this)
-
         // Setup UI components
         setupRecyclerView()
         setupMenuOptions()
-        observeTransactions()
 
         // Setup FAB click listener
         findViewById<FloatingActionButton>(R.id.buttonAddTransaction).setOnClickListener {
             startActivity(Intent(this, AddTransactionActivity::class.java))
         }
 
+        collectWhileStarted(viewModel.uiState.filterNotNull()) { render(it) }
+        collectWhileStarted(viewModel.budgetAlerts) { showBudgetAlert(it) }
+
         requestNotificationPermission()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Picks up a new month if the app was left open overnight
+        viewModel.refresh()
     }
 
     override fun onResume() {
         super.onResume()
         findViewById<BottomNavigationView>(R.id.bottomNavigation)
             .menu.findItem(R.id.navigation_home).isChecked = true
-    }
-
-    /**
-     * Shows the latest transactions while the screen is visible. The database sends a new
-     * list after every add, edit, delete or import, including changes made on other screens.
-     * Collection restarts when Home becomes visible again, so a changed budget or currency
-     * setting is also picked up.
-     */
-    private fun observeTransactions() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                transactionRepository.observeAll().collect { transactions ->
-                    transactionAdapter.updateTransactions(transactions)
-                    updateBalanceAndBudget(transactions)
-                }
-            }
-        }
     }
 
     private fun requestNotificationPermission() {
@@ -131,7 +116,7 @@ class MainActivity : AppCompatActivity() {
         transactionAdapter = TransactionAdapter(
             emptyList(),
             // On item click
-            { transaction ->
+            { _ ->
                 // Just show details or do nothing
             },
             // On delete click
@@ -140,9 +125,8 @@ class MainActivity : AppCompatActivity() {
             },
             // On edit click
             { transaction ->
-                // Open edit screen
                 val intent = Intent(this, AddTransactionActivity::class.java)
-                intent.putExtra("TRANSACTION_ID", transaction.id)
+                intent.putExtra(AddTransactionViewModel.EXTRA_TRANSACTION_ID, transaction.id)
                 startActivity(intent)
             }
         )
@@ -156,63 +140,36 @@ class MainActivity : AppCompatActivity() {
             .setMessage("Are you sure you want to delete this transaction?")
             .setPositiveButton("Delete") { _, _ ->
                 // The list and balance refresh by themselves once the row is gone
-                lifecycleScope.launch { transactionRepository.delete(transactionId) }
+                viewModel.deleteTransaction(transactionId)
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
-    private fun updateBalanceAndBudget(transactions: List<Transaction>) {
-        val income = transactions
-            .filter { it.type == TransactionType.INCOME }
-            .sumOf { it.amount }
-        val expenses = transactions
-            .filter { it.type == TransactionType.EXPENSE }
-            .sumOf { it.amount }
-        val balance = income - expenses
+    private fun render(state: HomeUiState) {
+        transactionAdapter.updateTransactions(state.transactions, state.currency)
 
         findViewById<TextView>(R.id.textViewBalance).text =
-            "${prefsManager.getCurrency()}${balance.format(2)}"
-
-        // Update budget progress
-        val monthlyBudget = prefsManager.getMonthlyBudget()
-        val currentMonth = Calendar.getInstance().get(Calendar.MONTH)
-        val currentYear = Calendar.getInstance().get(Calendar.YEAR)
-
-        val currentMonthExpenses = transactions
-            .filter {
-                it.type == TransactionType.EXPENSE &&
-                        Calendar.getInstance().apply { timeInMillis = it.date }.get(Calendar.MONTH) == currentMonth &&
-                        Calendar.getInstance().apply { timeInMillis = it.date }.get(Calendar.YEAR) == currentYear
-            }
-            .sumOf { it.amount }
+            "${state.currency}${state.balance.format(2)}"
 
         val progressBar = findViewById<ProgressBar>(R.id.progressBarBudget)
-        if (monthlyBudget > 0) {
-            val progress = (currentMonthExpenses / monthlyBudget * 100).toInt()
-            progressBar.progress = minOf(progress, 100)
-
-            findViewById<TextView>(R.id.textViewBudgetStatus).text =
-                "${prefsManager.getCurrency()}${currentMonthExpenses.format(2)} / ${prefsManager.getCurrency()}${monthlyBudget.format(2)}"
-
-            // Check if we need to show a budget alert
-            if (currentMonthExpenses >= monthlyBudget * 0.9 && currentMonthExpenses < monthlyBudget) {
-                showBudgetAlert("You're approaching your monthly budget limit!")
-            } else if (currentMonthExpenses >= monthlyBudget) {
-                showBudgetAlert("You've exceeded your monthly budget!")
-            } else {
-                lastBudgetAlert = null
-            }
+        val budgetStatusText = findViewById<TextView>(R.id.textViewBudgetStatus)
+        val budget = state.budget
+        if (budget != null) {
+            progressBar.progress = budget.progressPercent
+            budgetStatusText.text =
+                "${state.currency}${budget.spent.format(2)} / ${state.currency}${budget.budget.format(2)}"
         } else {
             progressBar.progress = 0
-            findViewById<TextView>(R.id.textViewBudgetStatus).text = "No budget set"
-            lastBudgetAlert = null
+            budgetStatusText.text = "No budget set"
         }
     }
 
-    private fun showBudgetAlert(message: String) {
-        if (message == lastBudgetAlert) return
-        lastBudgetAlert = message
+    private fun showBudgetAlert(alert: BudgetAlert) {
+        val message = when (alert) {
+            BudgetAlert.NEAR_LIMIT -> "You're approaching your monthly budget limit!"
+            BudgetAlert.OVER_LIMIT -> "You've exceeded your monthly budget!"
+        }
 
         // Create and show notification
         val channelId = "budget_alert_channel"

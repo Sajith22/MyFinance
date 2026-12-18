@@ -9,10 +9,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.sajith.myfinance.R
 import com.sajith.myfinance.models.CategorySummary
 
-class CategoryAdapter(
-    private var categories: List<CategorySummary>,
-    private val currencySymbol: String
-) : RecyclerView.Adapter<CategoryAdapter.CategoryViewHolder>() {
+class CategoryAdapter : RecyclerView.Adapter<CategoryAdapter.CategoryViewHolder>() {
+
+    private var categories: List<CategorySummary> = emptyList()
+    private var currencySymbol = ""
 
     class CategoryViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val textViewCategory: TextView = itemView.findViewById(R.id.textViewCategory)
@@ -37,8 +37,9 @@ class CategoryAdapter(
 
     override fun getItemCount() = categories.size
 
-    fun updateCategories(newCategories: List<CategorySummary>) {
+    fun updateCategories(newCategories: List<CategorySummary>, currency: String) {
         categories = newCategories
+        currencySymbol = currency
         notifyDataSetChanged()
     }
 

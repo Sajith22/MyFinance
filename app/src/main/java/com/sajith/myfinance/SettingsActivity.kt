@@ -3,26 +3,24 @@ package com.sajith.myfinance
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.MenuItem
 import android.widget.Button
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import androidx.activity.viewModels
+import com.sajith.myfinance.ui.SettingsViewModel
+import com.sajith.myfinance.ui.collectWhileStarted
 
 class SettingsActivity : BaseNavigationActivity() {
+
+    private val viewModel: SettingsViewModel by viewModels { SettingsViewModel.Factory }
 
     private val createDocumentLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            result.data?.data?.let { uri ->
-                exportDataToUri(uri)
-            }
+            result.data?.data?.let { uri -> viewModel.exportTo(uri) }
         }
     }
 
@@ -30,9 +28,7 @@ class SettingsActivity : BaseNavigationActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            result.data?.data?.let { uri ->
-                importDataFromUri(uri)
-            }
+            result.data?.data?.let { uri -> viewModel.importFrom(uri) }
         }
     }
 
@@ -53,6 +49,10 @@ class SettingsActivity : BaseNavigationActivity() {
             importData()
         }
         setupBottomNavigation(R.id.bottomNavigation, R.id.navigation_settings)
+
+        collectWhileStarted(viewModel.messages) { message ->
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun exportData() {
@@ -62,24 +62,6 @@ class SettingsActivity : BaseNavigationActivity() {
             putExtra(Intent.EXTRA_TITLE, "finance_backup.json")
         }
         createDocumentLauncher.launch(intent)
-    }
-
-    private fun exportDataToUri(uri: Uri) {
-        lifecycleScope.launch {
-            try {
-                val json = transactionRepository.exportJson()
-                val written = withContext(Dispatchers.IO) {
-                    contentResolver.openOutputStream(uri)?.use { outputStream ->
-                        outputStream.write(json.toByteArray())
-                        true
-                    } ?: false
-                }
-                val message = if (written) "Data exported successfully" else "Failed to export data"
-                Toast.makeText(this@SettingsActivity, message, Toast.LENGTH_SHORT).show()
-            } catch (e: Exception) {
-                Toast.makeText(this@SettingsActivity, "Error exporting data: ${e.message}", Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 
     private fun importData() {
@@ -100,22 +82,6 @@ class SettingsActivity : BaseNavigationActivity() {
             }
             .setNegativeButton("Cancel", null)
             .show()
-    }
-
-    private fun importDataFromUri(uri: Uri) {
-        lifecycleScope.launch {
-            try {
-                val json = withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
-                }
-                // A failed import leaves the current transactions untouched
-                val success = json != null && transactionRepository.importJson(json)
-                val message = if (success) "Data imported successfully" else "Failed to import data"
-                Toast.makeText(this@SettingsActivity, message, Toast.LENGTH_SHORT).show()
-            } catch (e: Exception) {
-                Toast.makeText(this@SettingsActivity, "Error importing data: ${e.message}", Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

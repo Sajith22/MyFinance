@@ -12,7 +12,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.sajith.myfinance.R
 import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.models.TransactionType
-import com.sajith.myfinance.utils.PrefsManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -23,6 +22,8 @@ class TransactionAdapter(
     private val onDeleteClick: (Transaction) -> Unit,
     private val onEditClick: (Transaction) -> Unit
 ) : RecyclerView.Adapter<TransactionAdapter.TransactionViewHolder>() {
+
+    private var currency = ""
 
     class TransactionViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val imageViewType: ImageView = itemView.findViewById(R.id.imageViewTransactionType)
@@ -43,7 +44,6 @@ class TransactionAdapter(
     override fun onBindViewHolder(holder: TransactionViewHolder, position: Int) {
         val transaction = transactions[position]
         val context = holder.itemView.context
-        val prefsManager = PrefsManager(context)
 
         // Set transaction icon and color based on type
         if (transaction.type == TransactionType.INCOME) {
@@ -68,9 +68,9 @@ class TransactionAdapter(
 
         // Format amount with currency
         val amountText = if (transaction.type == TransactionType.INCOME) {
-            "+${prefsManager.getCurrency()}${transaction.amount.format(2)}"
+            "+$currency${transaction.amount.format(2)}"
         } else {
-            "-${prefsManager.getCurrency()}${transaction.amount.format(2)}"
+            "-$currency${transaction.amount.format(2)}"
         }
         holder.textViewAmount.text = amountText
 
@@ -86,8 +86,9 @@ class TransactionAdapter(
 
     override fun getItemCount() = transactions.size
 
-    fun updateTransactions(newTransactions: List<Transaction>) {
+    fun updateTransactions(newTransactions: List<Transaction>, newCurrency: String) {
         transactions = newTransactions
+        currency = newCurrency
         notifyDataSetChanged()
     }
 

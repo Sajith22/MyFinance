@@ -2,6 +2,7 @@ package com.sajith.myfinance.data
 
 import android.util.Log
 import com.sajith.myfinance.models.Transaction
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -19,10 +20,12 @@ import kotlinx.coroutines.withContext
 class TransactionRepository(
     private val dao: TransactionDao,
     migration: LegacyJsonMigration,
-    scope: CoroutineScope
+    scope: CoroutineScope,
+    /** Runs file and JSON work off the main thread; tests pass their own. */
+    private val workDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
 
-    private val migrationDone = scope.async(Dispatchers.IO) {
+    private val migrationDone = scope.async(workDispatcher) {
         try {
             migration.runIfNeeded()
         } catch (e: Exception) {
@@ -60,7 +63,7 @@ class TransactionRepository(
     suspend fun exportJson(): String {
         migrationDone.await()
         val all = dao.getAll()
-        return withContext(Dispatchers.Default) { TransactionJson.toJson(all) }
+        return withContext(workDispatcher) { TransactionJson.toJson(all) }
     }
 
     /**
@@ -70,7 +73,7 @@ class TransactionRepository(
     suspend fun importJson(json: String): Boolean {
         migrationDone.await()
         return try {
-            val parsed = withContext(Dispatchers.Default) { TransactionJson.parse(json) }
+            val parsed = withContext(workDispatcher) { TransactionJson.parse(json) }
             if (parsed.skipped > 0) {
                 Log.w(TAG, "Import rejected: ${parsed.skipped} unreadable transactions")
                 false

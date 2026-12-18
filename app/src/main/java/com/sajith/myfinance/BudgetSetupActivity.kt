@@ -6,14 +6,13 @@ import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.Toast
-import com.sajith.myfinance.utils.PrefsManager
+import androidx.activity.viewModels
+import com.sajith.myfinance.ui.BudgetSetupViewModel
 import com.google.android.material.textfield.TextInputEditText
-
 
 class BudgetSetupActivity : BaseNavigationActivity() {
 
-    private lateinit var prefsManager: PrefsManager
-    private val currencies = listOf("USD", "EUR", "GBP", "JPY", "CAD", "AUD", "INR","LKR")
+    private val viewModel: BudgetSetupViewModel by viewModels { BudgetSetupViewModel.Factory }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,14 +21,16 @@ class BudgetSetupActivity : BaseNavigationActivity() {
         // Enable up navigation
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        // Initialize preferences manager
-        prefsManager = PrefsManager(this)
-
         // Setup currency dropdown
-        setupCurrencyDropdown()
+        val dropdown = findViewById<AutoCompleteTextView>(R.id.dropdownCurrency)
+        dropdown.setAdapter(
+            ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, viewModel.currencies)
+        )
 
-        // Load current settings
-        loadCurrentSettings()
+        // Fill in the saved settings the first time only; after a rotation the form keeps what was typed
+        if (savedInstanceState == null) {
+            loadCurrentSettings()
+        }
 
         // Setup navigation with budget tab selected
         setupBottomNavigation(R.id.bottomNavigation, R.id.navigation_budget)
@@ -40,51 +41,27 @@ class BudgetSetupActivity : BaseNavigationActivity() {
         }
     }
 
-    private fun setupCurrencyDropdown() {
-        val dropdown = findViewById<AutoCompleteTextView>(R.id.dropdownCurrency)
-        val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, currencies)
-        dropdown.setAdapter(adapter)
-    }
-
     private fun loadCurrentSettings() {
-        // Load budget
-        val budget = prefsManager.getMonthlyBudget()
-        if (budget > 0) {
-            findViewById<TextInputEditText>(R.id.editTextBudget).setText(budget.toString())
+        val settings = viewModel.currentSettings
+        if (settings.monthlyBudget > 0) {
+            findViewById<TextInputEditText>(R.id.editTextBudget).setText(settings.monthlyBudget.toString())
         }
-
-        // Load currency
-        val currency = prefsManager.getCurrency()
-        findViewById<AutoCompleteTextView>(R.id.dropdownCurrency).setText(currency, false)
+        findViewById<AutoCompleteTextView>(R.id.dropdownCurrency).setText(settings.currency, false)
     }
 
     private fun saveSettings() {
-        // Get budget value
-        val budgetStr = findViewById<TextInputEditText>(R.id.editTextBudget).text.toString()
-        val budget = if (budgetStr.isNotBlank()) {
-            try {
-                budgetStr.toDouble()
-            } catch (e: NumberFormatException) {
-                Toast.makeText(this, "Please enter a valid budget amount", Toast.LENGTH_SHORT).show()
-                return
+        val result = viewModel.save(
+            budgetText = findViewById<TextInputEditText>(R.id.editTextBudget).text.toString(),
+            currency = findViewById<AutoCompleteTextView>(R.id.dropdownCurrency).text.toString()
+        )
+        when (result) {
+            BudgetSetupViewModel.SaveResult.Saved -> {
+                Toast.makeText(this, "Settings saved", Toast.LENGTH_SHORT).show()
+                finish()
             }
-        } else {
-            0.0
+            is BudgetSetupViewModel.SaveResult.Invalid ->
+                Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
         }
-
-        // Get currency
-        val currency = findViewById<AutoCompleteTextView>(R.id.dropdownCurrency).text.toString()
-        if (currency.isBlank() || !currencies.contains(currency)) {
-            Toast.makeText(this, "Please select a valid currency", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        // Save settings
-        prefsManager.setMonthlyBudget(budget)
-        prefsManager.setCurrency(currency)
-
-        Toast.makeText(this, "Settings saved", Toast.LENGTH_SHORT).show()
-        finish()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
