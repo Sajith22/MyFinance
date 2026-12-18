@@ -9,12 +9,12 @@ import android.view.MenuItem
 import android.widget.Button
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
-import com.sajith.myfinance.utils.TransactionManager
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SettingsActivity : BaseNavigationActivity() {
-
-    private lateinit var transactionManager: TransactionManager
 
     private val createDocumentLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -43,9 +43,6 @@ class SettingsActivity : BaseNavigationActivity() {
         // Enable up navigation
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        // Initialize transaction manager
-        transactionManager = TransactionManager(this)
-
         // Setup export button
         findViewById<Button>(R.id.buttonExportData).setOnClickListener {
             exportData()
@@ -68,20 +65,20 @@ class SettingsActivity : BaseNavigationActivity() {
     }
 
     private fun exportDataToUri(uri: Uri) {
-        try {
-            contentResolver.openOutputStream(uri)?.use { outputStream ->
-                val backupFile = transactionManager.exportTransactions()
-                if (backupFile != null && backupFile.exists()) {
-                    backupFile.inputStream().use { input ->
-                        input.copyTo(outputStream)
-                    }
-                    Toast.makeText(this, "Data exported successfully", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this, "Failed to export data", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            try {
+                val json = transactionRepository.exportJson()
+                val written = withContext(Dispatchers.IO) {
+                    contentResolver.openOutputStream(uri)?.use { outputStream ->
+                        outputStream.write(json.toByteArray())
+                        true
+                    } ?: false
                 }
+                val message = if (written) "Data exported successfully" else "Failed to export data"
+                Toast.makeText(this@SettingsActivity, message, Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@SettingsActivity, "Error exporting data: ${e.message}", Toast.LENGTH_SHORT).show()
             }
-        } catch (e: Exception) {
-            Toast.makeText(this, "Error exporting data: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -106,15 +103,18 @@ class SettingsActivity : BaseNavigationActivity() {
     }
 
     private fun importDataFromUri(uri: Uri) {
-        try {
-            val success = transactionManager.importTransactions(uri)
-            if (success) {
-                Toast.makeText(this, "Data imported successfully", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Failed to import data", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            try {
+                val json = withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
+                }
+                // A failed import leaves the current transactions untouched
+                val success = json != null && transactionRepository.importJson(json)
+                val message = if (success) "Data imported successfully" else "Failed to import data"
+                Toast.makeText(this@SettingsActivity, message, Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@SettingsActivity, "Error importing data: ${e.message}", Toast.LENGTH_SHORT).show()
             }
-        } catch (e: Exception) {
-            Toast.makeText(this, "Error importing data: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 

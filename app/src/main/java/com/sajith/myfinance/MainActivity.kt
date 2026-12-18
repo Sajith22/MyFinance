@@ -16,19 +16,22 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.sajith.myfinance.adapters.TransactionAdapter
+import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.models.TransactionType
 import com.sajith.myfinance.utils.PrefsManager
-import com.sajith.myfinance.utils.TransactionManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import kotlinx.coroutines.launch
 import java.util.Calendar
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var transactionManager: TransactionManager
     private lateinit var prefsManager: PrefsManager
     private lateinit var transactionAdapter: TransactionAdapter
 
@@ -48,14 +51,12 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
         supportActionBar?.title = "My Finance"
 
-        // Initialize managers
-        transactionManager = TransactionManager(this)
         prefsManager = PrefsManager(this)
 
         // Setup UI components
         setupRecyclerView()
         setupMenuOptions()
-        updateBalanceAndBudget()
+        observeTransactions()
 
         // Setup FAB click listener
         findViewById<FloatingActionButton>(R.id.buttonAddTransaction).setOnClickListener {
@@ -67,12 +68,25 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Other screens save changes to the file, so re-read it before showing data
-        transactionManager.reload()
         findViewById<BottomNavigationView>(R.id.bottomNavigation)
             .menu.findItem(R.id.navigation_home).isChecked = true
-        loadTransactions()
-        updateBalanceAndBudget()
+    }
+
+    /**
+     * Shows the latest transactions while the screen is visible. The database sends a new
+     * list after every add, edit, delete or import, including changes made on other screens.
+     * Collection restarts when Home becomes visible again, so a changed budget or currency
+     * setting is also picked up.
+     */
+    private fun observeTransactions() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                transactionRepository.observeAll().collect { transactions ->
+                    transactionAdapter.updateTransactions(transactions)
+                    updateBalanceAndBudget(transactions)
+                }
+            }
+        }
     }
 
     private fun requestNotificationPermission() {
@@ -141,21 +155,14 @@ class MainActivity : AppCompatActivity() {
             .setTitle("Delete Transaction")
             .setMessage("Are you sure you want to delete this transaction?")
             .setPositiveButton("Delete") { _, _ ->
-                transactionManager.deleteTransaction(transactionId)
-                loadTransactions()
-                updateBalanceAndBudget()
+                // The list and balance refresh by themselves once the row is gone
+                lifecycleScope.launch { transactionRepository.delete(transactionId) }
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
-    private fun loadTransactions() {
-        val transactions = transactionManager.getAllTransactions()
-        transactionAdapter.updateTransactions(transactions)
-    }
-
-    private fun updateBalanceAndBudget() {
-        val transactions = transactionManager.getAllTransactions()
+    private fun updateBalanceAndBudget(transactions: List<Transaction>) {
         val income = transactions
             .filter { it.type == TransactionType.INCOME }
             .sumOf { it.amount }

@@ -5,22 +5,27 @@ import android.view.MenuItem
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.sajith.myfinance.adapters.CategoryAdapter
 import com.sajith.myfinance.models.CategorySummary
+import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.models.TransactionType
 import com.sajith.myfinance.utils.PrefsManager
-import com.sajith.myfinance.utils.TransactionManager
+import kotlinx.coroutines.launch
 import java.util.Calendar
-import kotlin.collections.filter
 
 class CategoryAnalysisActivity : BaseNavigationActivity() {
 
-    private lateinit var transactionManager: TransactionManager
     private lateinit var prefsManager: PrefsManager
     private lateinit var categoryAdapter: CategoryAdapter
+
+    // Latest data from the database and the chosen time frame; either changing redraws the screen
+    private var allTransactions: List<Transaction> = emptyList()
+    private var selectedTimeFrame = "This Month"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,18 +34,22 @@ class CategoryAnalysisActivity : BaseNavigationActivity() {
         // Enable up navigation
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        // Initialize managers
-        transactionManager = TransactionManager(this)
         prefsManager = PrefsManager(this)
+
+        // Setup recycler view first: the spinner's first selection draws into it
+        setupRecyclerView()
 
         // Setup time frame spinner
         setupTimeFrameSpinner()
 
-        // Setup recycler view
-        setupRecyclerView()
-
-        // Load data
-        loadData("This Month")
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                transactionRepository.observeAll().collect { transactions ->
+                    allTransactions = transactions
+                    showSummary()
+                }
+            }
+        }
 
         // Setup navigation with budget tab selected
         setupBottomNavigation(R.id.bottomNavigation, R.id.navigation_analysis)
@@ -55,7 +64,8 @@ class CategoryAnalysisActivity : BaseNavigationActivity() {
 
         spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
-                loadData(timeFrames[position])
+                selectedTimeFrame = timeFrames[position]
+                showSummary()
             }
 
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {
@@ -71,11 +81,11 @@ class CategoryAnalysisActivity : BaseNavigationActivity() {
         recyclerView.adapter = categoryAdapter
     }
 
-    private fun loadData(timeFrame: String) {
-        val transactions = transactionManager.getAllTransactions()
+    private fun showSummary() {
+        val transactions = allTransactions
 
         // Filter transactions based on time frame
-        val filteredTransactions = when (timeFrame) {
+        val filteredTransactions = when (selectedTimeFrame) {
             "This Month" -> {
                 val calendar = Calendar.getInstance()
                 val currentMonth = calendar.get(Calendar.MONTH)

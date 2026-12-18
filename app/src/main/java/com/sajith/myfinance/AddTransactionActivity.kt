@@ -10,19 +10,18 @@ import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.models.TransactionType
-import com.sajith.myfinance.utils.TransactionManager
 import com.google.android.material.textfield.TextInputEditText
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import kotlin.collections.find
 
 class AddTransactionActivity : AppCompatActivity() {
 
-    private lateinit var transactionManager: TransactionManager
     private var selectedDate: Calendar = Calendar.getInstance()
     private var transactionId: Long? = null
     private var editingTransaction: Transaction? = null
@@ -42,16 +41,15 @@ class AddTransactionActivity : AppCompatActivity() {
         // Enable up navigation
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        // Initialize transaction manager
-        transactionManager = TransactionManager(this)
-
         // Setup category dropdown
         setupCategoryDropdown()
 
+        savedInstanceState?.let { selectedDate.timeInMillis = it.getLong(KEY_SELECTED_DATE) }
+
         // Check if we're editing an existing transaction
-        transactionId = intent.getLongExtra("TRANSACTION_ID", -1)
-        if (transactionId != -1L) {
-            loadTransactionForEditing()
+        transactionId = intent.getLongExtra("TRANSACTION_ID", -1).takeIf { it != -1L }
+        if (transactionId != null) {
+            loadTransactionForEditing(fillForm = savedInstanceState == null)
         }
 
         // Set up date button
@@ -100,29 +98,51 @@ class AddTransactionActivity : AppCompatActivity() {
         dropdown.setText("", false)
     }
 
-    private fun loadTransactionForEditing() {
-        transactionManager.getAllTransactions().find { it.id == transactionId }?.let { transaction ->
-            editingTransaction = transaction
+    private fun loadTransactionForEditing(fillForm: Boolean) {
+        val id = transactionId ?: return
+        // Don't let Save create a new entry before the one being edited has loaded
+        val saveButton = findViewById<Button>(R.id.buttonSave)
+        saveButton.isEnabled = false
+        findViewById<TextView>(R.id.textViewTitle).text = "Edit Transaction"
 
-            // Update UI with transaction data
-            findViewById<TextView>(R.id.textViewTitle).text = "Edit Transaction"
-            findViewById<TextInputEditText>(R.id.editTextTitle).setText(transaction.title)
-            findViewById<TextInputEditText>(R.id.editTextAmount).setText(transaction.amount.toString())
-
-            // Set transaction type
-            if (transaction.type == TransactionType.INCOME) {
-                findViewById<RadioButton>(R.id.radioButtonIncome).isChecked = true
-            } else {
-                findViewById<RadioButton>(R.id.radioButtonExpense).isChecked = true
+        lifecycleScope.launch {
+            val transaction = transactionRepository.getById(id)
+            if (transaction == null) {
+                Toast.makeText(this@AddTransactionActivity, "Transaction not found", Toast.LENGTH_SHORT).show()
+                finish()
+                return@launch
             }
-
-            // Set category
-            findViewById<AutoCompleteTextView>(R.id.dropdownCategory).setText(transaction.category, false)
-
-            // Set date
-            selectedDate.timeInMillis = transaction.date
-            updateDateButtonText(findViewById(R.id.buttonDate))
+            showTransaction(transaction, fillForm)
+            saveButton.isEnabled = true
         }
+    }
+
+    /**
+     * Remembers [transaction] as the one being edited. Fills the form only when [fillForm]
+     * is true: after a rotation, Android has already restored what the user typed.
+     */
+    private fun showTransaction(transaction: Transaction, fillForm: Boolean) {
+        editingTransaction = transaction
+        if (!fillForm) return
+
+        findViewById<TextInputEditText>(R.id.editTextTitle).setText(transaction.title)
+        findViewById<TextInputEditText>(R.id.editTextAmount).setText(transaction.amount.toString())
+
+        // Set the type first: its listener swaps the category list and clears the category
+        if (transaction.type == TransactionType.INCOME) {
+            findViewById<RadioButton>(R.id.radioButtonIncome).isChecked = true
+        } else {
+            findViewById<RadioButton>(R.id.radioButtonExpense).isChecked = true
+        }
+        findViewById<AutoCompleteTextView>(R.id.dropdownCategory).setText(transaction.category, false)
+
+        selectedDate.timeInMillis = transaction.date
+        updateDateButtonText(findViewById(R.id.buttonDate))
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(KEY_SELECTED_DATE, selectedDate.timeInMillis)
     }
 
     private fun showDatePicker(button: Button) {
@@ -178,34 +198,43 @@ class AddTransactionActivity : AppCompatActivity() {
 
         // Create or update transaction
         val transactionType = if (isIncome) TransactionType.INCOME else TransactionType.EXPENSE
+        val existing = editingTransaction
 
-        if (editingTransaction != null) {
-            // Update existing transaction
-            val updatedTransaction = Transaction(
-                id = editingTransaction!!.id,
-                title = title,
-                amount = amount,
-                category = category,
-                date = selectedDate.timeInMillis,
-                type = transactionType
-            )
-            transactionManager.updateTransaction(updatedTransaction)
-            Toast.makeText(this, "Transaction updated", Toast.LENGTH_SHORT).show()
-        } else {
-            // Create new transaction
-            val newTransaction = Transaction(
-                title = title,
-                amount = amount,
-                category = category,
-                date = selectedDate.timeInMillis,
-                type = transactionType
-            )
-            transactionManager.addTransaction(newTransaction)
-            Toast.makeText(this, "Transaction added", Toast.LENGTH_SHORT).show()
+        // Stops a double tap from saving twice
+        val saveButton = findViewById<Button>(R.id.buttonSave)
+        saveButton.isEnabled = false
+
+        lifecycleScope.launch {
+            try {
+                if (existing != null) {
+                    transactionRepository.update(
+                        existing.copy(
+                            title = title,
+                            amount = amount,
+                            category = category,
+                            date = selectedDate.timeInMillis,
+                            type = transactionType
+                        )
+                    )
+                    Toast.makeText(this@AddTransactionActivity, "Transaction updated", Toast.LENGTH_SHORT).show()
+                } else {
+                    transactionRepository.add(
+                        Transaction(
+                            title = title,
+                            amount = amount,
+                            category = category,
+                            date = selectedDate.timeInMillis,
+                            type = transactionType
+                        )
+                    )
+                    Toast.makeText(this@AddTransactionActivity, "Transaction added", Toast.LENGTH_SHORT).show()
+                }
+                finish()
+            } catch (e: android.database.SQLException) {
+                Toast.makeText(this@AddTransactionActivity, "Couldn't save the transaction", Toast.LENGTH_SHORT).show()
+                saveButton.isEnabled = true
+            }
         }
-
-        // Close activity
-        finish()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -215,5 +244,9 @@ class AddTransactionActivity : AppCompatActivity() {
             return true
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    private companion object {
+        const val KEY_SELECTED_DATE = "selected_date"
     }
 }
