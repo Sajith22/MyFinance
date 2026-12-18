@@ -1,5 +1,7 @@
 # MyFinance
 
+[![Android CI](https://github.com/Sajith22/MyFinance/actions/workflows/android-ci.yml/badge.svg)](https://github.com/Sajith22/MyFinance/actions/workflows/android-ci.yml)
+
 A personal finance tracker for Android, written in Kotlin. Record your income and expenses, set a monthly budget, and see where your money goes by category. All data stays on the device.
 
 Built as a second-year university project for a Mobile Application Development module.
@@ -36,7 +38,10 @@ The app isn't on the Google Play Store, so Android shows a warning for apps inst
 |---|---|
 | Language | Kotlin 2.0 |
 | UI | XML layouts, Material Components, RecyclerView, BottomNavigationView |
-| Storage | Transactions saved as JSON in app-private storage (Gson); settings in SharedPreferences |
+| Architecture | MVVM: Activities, ViewModels (StateFlow), repositories |
+| Storage | Room (SQLite) database for transactions; settings in SharedPreferences; JSON (Gson) for backup files |
+| Testing | JUnit and kotlinx-coroutines-test unit tests; instrumented tests for the database migration |
+| CI | GitHub Actions: unit tests, lint, debug APK and emulator tests on every push |
 | Build | Gradle (Kotlin DSL), Android Gradle Plugin 8.9 |
 | Android | Min SDK 21 (Android 5.0), target SDK 35 (Android 15) |
 
@@ -50,11 +55,17 @@ app/src/main/java/com/sajith/myfinance/
 ├── BudgetSetupActivity.kt       Monthly budget and currency
 ├── SettingsActivity.kt          Backup export and import
 ├── BaseNavigationActivity.kt    Shared bottom navigation
+├── MyFinanceApp.kt              Creates the database and repositories once
+├── ui/                          A ViewModel for each screen
+├── domain/                      Balance, budget and category calculations; form checks
+├── data/
+│   ├── AppDatabase.kt           Room database
+│   ├── TransactionDao.kt        Database queries
+│   ├── TransactionRepository.kt Reads and changes transactions; backup export and import
+│   ├── SettingsRepository.kt    Budget and currency settings
+│   └── LegacyJsonMigration.kt   One-time move of v1.1.0 data into the database
 ├── adapters/                    RecyclerView adapters for transactions and categories
-├── models/                      Transaction, Category, CategorySummary
-└── utils/
-    ├── TransactionManager.kt    Loads, saves, exports and imports transactions (JSON file)
-    └── PrefsManager.kt          Budget and currency settings
+└── models/                      Transaction, Category, CategorySummary
 ```
 
 ## Build from source
@@ -69,12 +80,25 @@ cd MyFinance
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Or open the folder in Android Studio and press **Run**.
 
+To run the tests:
+
+```bash
+./gradlew testDebugUnitTest          # unit tests, no phone needed
+./gradlew connectedDebugAndroidTest  # instrumented tests, needs a phone or emulator
+```
+
 ## Known limitations
 
 - Data is stored only on the device. Uninstalling the app deletes it, so export a backup first.
 - Importing a backup replaces all current transactions rather than merging them (the app asks you to confirm first).
 
 ## Changelog
+
+**Unreleased**
+- Transactions are now stored in a Room database. On first launch, existing data moves over from the old JSON file automatically, and the old file is kept as `transactions.json.migrated`.
+- Importing a backup is all-or-nothing: if the file has an unreadable entry, nothing changes.
+- The screens keep what you've entered when the phone is rotated, and budget alerts no longer repeat after a rotation.
+- Code reorganised as MVVM, with unit tests and GitHub Actions CI.
 
 **v1.1.0**
 - New package name `com.sajith.myfinance`.
