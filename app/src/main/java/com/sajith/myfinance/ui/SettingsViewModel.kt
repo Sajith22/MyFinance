@@ -1,59 +1,94 @@
 package com.sajith.myfinance.ui
 
-import android.content.ContentResolver
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.sajith.myfinance.data.TransactionRepository
+import com.sajith.myfinance.MyFinanceApp
+import com.sajith.myfinance.R
+import com.sajith.myfinance.data.AppSettings
+import com.sajith.myfinance.data.BackupRepository
+import com.sajith.myfinance.data.BackupRepository.ImportMode
+import com.sajith.myfinance.data.SettingsRepository
+import com.sajith.myfinance.data.change
+import com.sajith.myfinance.domain.TimeFrame
+import com.sajith.myfinance.export.ReportExporter
 import com.sajith.myfinance.myFinanceApp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
-/** Backup export and import. Runs in the ViewModel, so rotating the screen doesn't stop it. */
+/** Settings, backups and reports. Runs in the ViewModel, so rotating the screen doesn't stop it. */
 class SettingsViewModel(
-    private val repository: TransactionRepository,
-    private val contentResolver: ContentResolver
+    private val app: MyFinanceApp,
+    private val settingsRepository: SettingsRepository,
+    private val backups: BackupRepository,
+    private val reports: ReportExporter
 ) : ViewModel() {
 
-    private val _messages = Channel<String>(Channel.BUFFERED)
+    val settings: StateFlow<AppSettings> = settingsRepository.settings
+
+    private val _messages = Channel<UiMessage>(Channel.BUFFERED)
 
     /** Short results to show the user. */
-    val messages: Flow<String> = _messages.receiveAsFlow()
+    val messages: Flow<UiMessage> = _messages.receiveAsFlow()
 
-    fun exportTo(uri: Uri) {
+    fun change(edit: (AppSettings) -> AppSettings) = settingsRepository.change(edit)
+
+    fun exportBackup(uri: Uri) = export { write(uri, backups.exportJson().toByteArray()) }
+
+    fun exportCsv(uri: Uri, timeFrame: TimeFrame) = export { write(uri, reports.csv(timeFrame).toByteArray()) }
+
+    fun exportPdf(uri: Uri, timeFrame: TimeFrame) = export { write(uri, reports.pdf(timeFrame)) }
+
+    private fun export(work: suspend () -> Unit) {
         viewModelScope.launch {
             val message = try {
-                val json = repository.exportJson()
-                val written = withContext(Dispatchers.IO) {
-                    contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } != null
-                }
-                if (written) "Data exported successfully" else "Failed to export data"
+                work()
+                R.string.export_done
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                "Error exporting data: ${e.message}"
+                R.string.export_failed
             }
-            _messages.send(message)
+            _messages.send(UiMessage(message))
         }
     }
 
-    /** Replaces all transactions with the backup at [uri]. Nothing changes if it fails. */
-    fun importFrom(uri: Uri) {
+    private suspend fun write(uri: Uri, bytes: ByteArray) = withContext(Dispatchers.IO) {
+        // "t": replaces an existing longer file completely instead of leaving its end behind
+        val stream = app.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("Can't open $uri")
+        stream.use { it.write(bytes) }
+    }
+
+    /** Brings in the backup at [uri]. Nothing changes if it fails. */
+    fun importFrom(uri: Uri, mode: ImportMode) {
         viewModelScope.launch {
-            val message = try {
+            val result = try {
                 val json = withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
+                    app.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
                 }
-                val success = json != null && repository.importJson(json)
-                if (success) "Data imported successfully" else "Failed to import data"
-            } catch (e: Exception) {
-                "Error importing data: ${e.message}"
+                json?.let { backups.importJson(it, mode) }
+            } catch (e: IOException) {
+                null
+            } catch (e: SecurityException) {
+                null
             }
-            _messages.send(message)
+            _messages.send(
+                when {
+                    result == null -> UiMessage(R.string.import_failed)
+                    mode == ImportMode.MERGE ->
+                        UiMessage(R.string.import_merged, result.added, result.alreadyThere)
+                    else -> UiMessage(R.string.import_replaced, result.added)
+                }
+            )
         }
     }
 
@@ -61,7 +96,7 @@ class SettingsViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = myFinanceApp()
-                SettingsViewModel(app.transactionRepository, app.contentResolver)
+                SettingsViewModel(app, app.settingsRepository, app.backupRepository, ReportExporter(app))
             }
         }
     }

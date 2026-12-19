@@ -1,31 +1,40 @@
 package com.sajith.myfinance.domain
 
-import com.sajith.myfinance.domain.TransactionFormValidator.Result
+import com.sajith.myfinance.domain.TransactionFormValidator.Problem
+import com.sajith.myfinance.models.TransactionType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class TransactionFormValidatorTest {
 
+    private fun expense(title: String = "Lunch", amount: String = "450.5", category: String = "Food") =
+        TransactionFormValidator.validate(TransactionType.EXPENSE, title, amount, category, 1, null)
+
+    private fun transfer(title: String = "", amount: String = "100", to: Long?) =
+        TransactionFormValidator.validate(TransactionType.TRANSFER, title, amount, "", 1, to)
+
     @Test
     fun validInput_isAccepted() {
-        assertEquals(
-            Result.Valid("Lunch", 450.5, "Food"),
-            TransactionFormValidator.validate("Lunch", "450.5", "Food")
-        )
+        assertNull(expense())
     }
 
     @Test
-    fun eachMissingField_givesItsOwnMessage() {
-        assertEquals(Result.Invalid("Please enter a title"), TransactionFormValidator.validate(" ", "1", "Food"))
-        assertEquals(Result.Invalid("Please enter an amount"), TransactionFormValidator.validate("Lunch", "", "Food"))
-        assertEquals(Result.Invalid("Please select a category"), TransactionFormValidator.validate("Lunch", "1", ""))
+    fun eachMissingField_isItsOwnProblem() {
+        assertEquals(Problem.NO_TITLE, expense(title = " "))
+        assertEquals(Problem.NO_AMOUNT, expense(amount = ""))
+        assertEquals(Problem.NO_CATEGORY, expense(category = ""))
     }
 
     @Test
-    fun nonNumericAmount_isRejected() {
-        assertEquals(
-            Result.Invalid("Please enter a valid amount"),
-            TransactionFormValidator.validate("Lunch", "12.3.4", "Food")
-        )
+    fun amountThatIsNotAboveZero_isRejected() {
+        listOf("12.3.4", "0", "-5", "NaN").forEach { assertEquals(it, Problem.BAD_AMOUNT, expense(amount = it)) }
+    }
+
+    @Test
+    fun transfer_needsTwoDifferentAccountsButNoTitleOrCategory() {
+        assertNull(transfer(to = 2))
+        assertEquals(Problem.NO_TO_ACCOUNT, transfer(to = null))
+        assertEquals(Problem.SAME_ACCOUNT, transfer(to = 1))
     }
 }

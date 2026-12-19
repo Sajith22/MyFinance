@@ -5,6 +5,10 @@ import com.sajith.myfinance.data.AppSettings
 import com.sajith.myfinance.domain.DateRange
 import com.sajith.myfinance.domain.TimeFrame
 import com.sajith.myfinance.domain.TransactionFilter
+import com.sajith.myfinance.models.CustomCategory
+import com.sajith.myfinance.models.TransactionType
+import com.sajith.myfinance.testutil.FakeAccountDao
+import com.sajith.myfinance.testutil.FakeCategoryDao
 import com.sajith.myfinance.testutil.FakeSettingsRepository
 import com.sajith.myfinance.testutil.FakeTransactionDao
 import com.sajith.myfinance.testutil.MainDispatcherRule
@@ -43,7 +47,10 @@ class SearchViewModelTest {
         val viewModel = SearchViewModel(
             repositoryOver(dao, backgroundScope, mainRule.dispatcher),
             FakeSettingsRepository(AppSettings("LKR", 0.0)),
+            FakeAccountDao(),
+            FakeCategoryDao(CustomCategory("Gym", TransactionType.EXPENSE)),
             savedState,
+            categoryName = { if (it == "Food") "ආහාර" else it },
             now = { dateOf(2026, 12, 19) }
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect { } }
@@ -69,7 +76,17 @@ class SearchViewModelTest {
         val categories = viewModel().uiState.value!!.categories
 
         assertTrue("Pets" in categories)
+        assertTrue("Gym" in categories)
         assertEquals(1, categories.count { it == "Other" })
+    }
+
+    @Test
+    fun query_findsACategoryByItsTranslatedName() = runTest {
+        val viewModel = viewModel()
+        viewModel.setQuery("ආහාර")
+        advanceUntilIdle()
+
+        assertEquals(listOf(1L), viewModel.uiState.value!!.results.map { it.id })
     }
 
     @Test

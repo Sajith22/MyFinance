@@ -1,8 +1,11 @@
 package com.sajith.myfinance.domain
 
+import com.sajith.myfinance.models.Account
+import com.sajith.myfinance.models.AccountType
 import com.sajith.myfinance.testutil.dateOf
 import com.sajith.myfinance.testutil.expense
 import com.sajith.myfinance.testutil.income
+import com.sajith.myfinance.testutil.transfer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -125,5 +128,51 @@ class FinanceCalculatorTest {
         val breakdown = FinanceCalculator.categoryBreakdown(listOf(income(1, 100.0)))
         assertEquals(0.0, breakdown.totalExpenses, delta)
         assertEquals(emptyList<Any>(), breakdown.categories)
+    }
+
+    // --- Accounts, months and category budgets ---
+
+    @Test
+    fun accountBalances_startFromTheOpeningBalanceAndMoveTransfers() {
+        val accounts = listOf(Account.DEFAULT, Account(2, "Bank", AccountType.BANK, 500.0))
+        val transactions = listOf(income(1, 1000.0), expense(2, 200.0), transfer(3, 300.0, from = 1, to = 2))
+
+        assertEquals(mapOf(1L to 500.0, 2L to 800.0), FinanceCalculator.accountBalances(accounts, transactions))
+    }
+
+    @Test
+    fun transfers_areNeitherIncomeNorSpending() {
+        val transactions = listOf(transfer(1, 300.0, from = 1, to = 2))
+
+        assertEquals(0.0, FinanceCalculator.balance(transactions), delta)
+        assertEquals(0.0, FinanceCalculator.expensesInMonth(transactions, now), delta)
+        assertEquals(0.0, FinanceCalculator.categoryBreakdown(transactions).totalExpenses, delta)
+    }
+
+    @Test
+    fun monthlyTotals_endWithThisMonthAndIncludeEmptyOnes() {
+        val transactions = listOf(
+            income(1, 100.0, date = dateOf(2026, 12, 1)),
+            expense(2, 40.0, date = dateOf(2026, 10, 31)),
+            expense(3, 999.0, date = dateOf(2026, 9, 30)) // too long ago
+        )
+
+        val months = FinanceCalculator.monthlyTotals(transactions, dateOf(2026, 12, 31), months = 3)
+
+        assertEquals(listOf(0.0, 0.0, 100.0), months.map { it.income })
+        assertEquals(listOf(40.0, 0.0, 0.0), months.map { it.expenses })
+    }
+
+    @Test
+    fun categoryBudgets_putTheFullestFirst() {
+        val transactions = listOf(expense(1, 50.0, "Food"), expense(2, 95.0, "Transport"))
+
+        val budgets = FinanceCalculator.categoryBudgets(
+            transactions, mapOf("Food" to 100.0, "Transport" to 100.0, "Bills" to 100.0), now
+        )
+
+        assertEquals(listOf("Transport", "Food", "Bills"), budgets.keys.toList())
+        assertEquals(BudgetAlert.NEAR_LIMIT, budgets.getValue("Transport").alert)
+        assertNull(budgets.getValue("Bills").alert)
     }
 }

@@ -1,16 +1,12 @@
 package com.sajith.myfinance.domain
 
+import com.sajith.myfinance.models.Account
 import com.sajith.myfinance.models.CategorySummary
 import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.models.TransactionType
 import java.util.Calendar
 
-enum class TimeFrame(val label: String) {
-    THIS_MONTH("This Month"),
-    LAST_MONTH("Last Month"),
-    THIS_YEAR("This Year"),
-    ALL_TIME("All Time")
-}
+enum class TimeFrame { THIS_MONTH, LAST_MONTH, THIS_YEAR, ALL_TIME }
 
 enum class BudgetAlert {
     /** This month's spending has reached 90% of the budget. */
@@ -27,6 +23,9 @@ data class BudgetStatus(
     val alert: BudgetAlert?
 )
 
+/** Income and expenses of one calendar month. [start] is its first moment. */
+data class MonthTotals(val start: Long, val income: Double, val expenses: Double)
+
 data class CategoryBreakdown(
     val totalExpenses: Double,
     /** Largest amount first. */
@@ -38,11 +37,68 @@ object FinanceCalculator {
 
     private const val NEAR_LIMIT_RATIO = 0.9
 
-    /** All income minus all expenses. */
+    /** All income minus all expenses. Transfers make no difference. */
     fun balance(transactions: List<Transaction>): Double {
         val income = transactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amount }
         val expenses = transactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
         return income - expenses
+    }
+
+    /** What each account holds now, by account id. */
+    fun accountBalances(accounts: List<Account>, transactions: List<Transaction>): Map<Long, Double> {
+        val balances = accounts.associateTo(mutableMapOf()) { it.id to it.openingBalance }
+        fun change(id: Long?, amount: Double) {
+            balances[id ?: return]?.let { balances[id] = it + amount }
+        }
+        transactions.forEach { t ->
+            when (t.type) {
+                TransactionType.INCOME -> change(t.accountId, t.amount)
+                TransactionType.EXPENSE -> change(t.accountId, -t.amount)
+                TransactionType.TRANSFER -> {
+                    change(t.accountId, -t.amount)
+                    change(t.toAccountId, t.amount)
+                }
+            }
+        }
+        return balances
+    }
+
+    /** Income and expenses for each of the last [months] months, oldest first, ending with this one. */
+    fun monthlyTotals(transactions: List<Transaction>, now: Calendar, months: Int = 6): List<MonthTotals> {
+        val start = (now.clone() as Calendar).apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            add(Calendar.MONTH, 1 - months)
+        }
+        return List(months) {
+            val from = start.timeInMillis
+            start.add(Calendar.MONTH, 1)
+            val inMonth = transactions.filter { it.date >= from && it.date < start.timeInMillis }
+            MonthTotals(
+                start = from,
+                income = inMonth.filter { it.type == TransactionType.INCOME }.sumOf { it.amount },
+                expenses = inMonth.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
+            )
+        }
+    }
+
+    /** This month's progress for every category that has a budget, the fullest first. */
+    fun categoryBudgets(
+        transactions: List<Transaction>,
+        budgets: Map<String, Double>,
+        now: Calendar
+    ): Map<String, BudgetStatus> {
+        val spent = categoryBreakdown(inTimeFrame(transactions, TimeFrame.THIS_MONTH, now))
+            .categories.associate { it.name to it.amount }
+        return budgets
+            .mapNotNull { (category, budget) ->
+                budgetStatus(spent[category] ?: 0.0, budget)?.let { category to it }
+            }
+            .sortedByDescending { (_, status) -> status.spent / status.budget }
+            .toMap()
     }
 
     /** Total expenses in the calendar month that contains [now]. */

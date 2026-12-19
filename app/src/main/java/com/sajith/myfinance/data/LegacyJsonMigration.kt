@@ -19,9 +19,9 @@ class LegacyJsonMigration(
         val legacyFile = File(filesDir, LEGACY_FILE)
         if (!legacyFile.exists()) return
 
-        val parsed = TransactionJson.parse(legacyFile.readText())
+        val parsed = BackupJson.parse(legacyFile.readText())
         // REPLACE on conflict, so running again after an interrupted move is harmless
-        dao.insertAll(parsed.transactions)
+        dao.insertAll(parsed.data.transactions)
         if (parsed.skipped > 0) {
             Log.w(TAG, "Skipped ${parsed.skipped} unreadable transactions while migrating")
         }
@@ -31,7 +31,7 @@ class LegacyJsonMigration(
         if (!legacyFile.renameTo(migratedFile) && !legacyFile.delete()) {
             Log.e(TAG, "Couldn't rename or delete $LEGACY_FILE after migrating")
         }
-        Log.i(TAG, "Moved ${parsed.transactions.size} transactions from JSON to the database")
+        Log.i(TAG, "Moved ${parsed.data.transactions.size} transactions from JSON to the database")
     }
 
     companion object {

@@ -1,19 +1,31 @@
 package com.sajith.myfinance.domain
 
-/** Checks what the user typed on the Add/Edit Transaction screen. Same rules as v1.1.0. */
+import com.sajith.myfinance.models.TransactionType
+
+/** Checks what the user typed on the Add/Edit Transaction screen. */
 object TransactionFormValidator {
 
-    sealed interface Result {
-        data class Valid(val title: String, val amount: Double, val category: String) : Result
-        data class Invalid(val message: String) : Result
-    }
+    enum class Problem { NO_TITLE, NO_AMOUNT, BAD_AMOUNT, NO_CATEGORY, NO_TO_ACCOUNT, SAME_ACCOUNT }
 
-    fun validate(title: String, amountText: String, category: String): Result {
-        if (title.isBlank()) return Result.Invalid("Please enter a title")
-        if (amountText.isBlank()) return Result.Invalid("Please enter an amount")
-        val amount = amountText.toDoubleOrNull()
-            ?: return Result.Invalid("Please enter a valid amount")
-        if (category.isBlank()) return Result.Invalid("Please select a category")
-        return Result.Valid(title, amount, category)
+    /** The first thing wrong with the form, or null when it can be saved. */
+    fun validate(
+        type: TransactionType,
+        title: String,
+        amountText: String,
+        category: String,
+        accountId: Long,
+        toAccountId: Long?
+    ): Problem? {
+        val isTransfer = type == TransactionType.TRANSFER
+        return when {
+            amountText.isBlank() -> Problem.NO_AMOUNT
+            parseAmount(amountText) == null -> Problem.BAD_AMOUNT
+            // A transfer can go without a title: the accounts already say what it is
+            !isTransfer && title.isBlank() -> Problem.NO_TITLE
+            !isTransfer && category.isBlank() -> Problem.NO_CATEGORY
+            isTransfer && toAccountId == null -> Problem.NO_TO_ACCOUNT
+            isTransfer && toAccountId == accountId -> Problem.SAME_ACCOUNT
+            else -> null
+        }
     }
 }

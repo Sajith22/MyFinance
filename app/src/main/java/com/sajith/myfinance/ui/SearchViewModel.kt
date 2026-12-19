@@ -6,6 +6,8 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.sajith.myfinance.data.AccountDao
+import com.sajith.myfinance.data.CategoryDao
 import com.sajith.myfinance.data.SettingsRepository
 import com.sajith.myfinance.data.TransactionRepository
 import com.sajith.myfinance.domain.Categories
@@ -13,6 +15,7 @@ import com.sajith.myfinance.domain.DateRange
 import com.sajith.myfinance.domain.TimeFrame
 import com.sajith.myfinance.domain.TransactionFilter
 import com.sajith.myfinance.domain.TransactionSearch
+import com.sajith.myfinance.models.Account
 import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.models.TransactionType
 import com.sajith.myfinance.myFinanceApp
@@ -31,13 +34,18 @@ data class SearchUiState(
     val totalExpenses: Double,
     val currency: String,
     /** Every category the user can pick, including ones that only appear in their data. */
-    val categories: List<String>
+    val categories: List<String>,
+    val accounts: List<Account>
 )
 
 class SearchViewModel(
     private val transactionRepository: TransactionRepository,
     settingsRepository: SettingsRepository,
+    accountDao: AccountDao,
+    categoryDao: CategoryDao,
     private val savedState: SavedStateHandle,
+    /** A category's name in the user's language. */
+    private val categoryName: (String) -> String = { it },
     private val now: () -> Calendar = { Calendar.getInstance() }
 ) : ViewModel() {
 
@@ -48,17 +56,22 @@ class SearchViewModel(
     val uiState: StateFlow<SearchUiState?> = combine(
         transactionRepository.observeAll(),
         settingsRepository.settings,
+        accountDao.observeAll(),
+        categoryDao.observeCustom(),
         filter
-    ) { transactions, settings, filter ->
-        val results = TransactionSearch.search(transactions, filter, now())
-        val (income, expenses) = results.partition { it.type == TransactionType.INCOME }
+    ) { transactions, settings, accounts, custom, filter ->
+        val results = TransactionSearch.search(transactions, filter, now(), categoryName)
         SearchUiState(
             filter = filter,
             results = results,
-            totalIncome = income.sumOf { it.amount },
-            totalExpenses = expenses.sumOf { it.amount },
+            totalIncome = results.filter { it.type == TransactionType.INCOME }.sumOf { it.amount },
+            totalExpenses = results.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount },
             currency = settings.currency,
-            categories = (Categories.EXPENSE + Categories.INCOME + transactions.map { it.category }).distinct()
+            categories = (
+                Categories.of(TransactionType.EXPENSE, custom) + Categories.of(TransactionType.INCOME, custom) +
+                    transactions.map { it.category }.filter { it.isNotEmpty() }
+                ).distinct(),
+            accounts = accounts
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
@@ -99,13 +112,18 @@ class SearchViewModel(
 
     companion object {
         private const val KEY_FILTER = "filter"
-        // Keeps the data flowing through a screen rotation, but stops soon after leaving
-        private const val STOP_TIMEOUT_MS = 5_000L
 
         val Factory = viewModelFactory {
             initializer {
                 val app = myFinanceApp()
-                SearchViewModel(app.transactionRepository, app.settingsRepository, createSavedStateHandle())
+                SearchViewModel(
+                    app.transactionRepository,
+                    app.settingsRepository,
+                    app.database.accountDao(),
+                    app.database.categoryDao(),
+                    createSavedStateHandle(),
+                    categoryName = { app.localized().categoryLabel(it) }
+                )
             }
         }
     }

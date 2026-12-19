@@ -2,8 +2,10 @@ package com.sajith.myfinance.ui
 
 import android.database.SQLException
 import com.sajith.myfinance.data.TransactionDao
+import com.sajith.myfinance.models.CustomCategory
 import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.models.TransactionType
+import com.sajith.myfinance.testutil.FakeCategoryDao
 import com.sajith.myfinance.testutil.FakeTransactionDao
 import com.sajith.myfinance.testutil.MainDispatcherRule
 import com.sajith.myfinance.testutil.dateOf
@@ -31,8 +33,8 @@ class QuickAddViewModelTest {
 
     private val today = dateOf(2026, 12, 19).timeInMillis
 
-    private fun TestScope.viewModel(dao: TransactionDao) =
-        QuickAddViewModel(repositoryOver(dao, backgroundScope, mainRule.dispatcher), now = { today })
+    private fun TestScope.viewModel(dao: TransactionDao, categories: FakeCategoryDao = FakeCategoryDao()) =
+        QuickAddViewModel(repositoryOver(dao, backgroundScope, mainRule.dispatcher), categories, now = { today })
 
     private fun TestScope.collectEvents(viewModel: QuickAddViewModel): List<Event> {
         val events = mutableListOf<Event>()
@@ -103,5 +105,30 @@ class QuickAddViewModelTest {
         advanceUntilIdle()
 
         assertEquals("Bills", viewModel.categories.value!!.first())
+    }
+
+    @Test
+    fun categories_includeTheUsersOwnExpenseCategories() = runTest {
+        val viewModel = viewModel(
+            FakeTransactionDao(),
+            FakeCategoryDao(
+                CustomCategory("Pets", TransactionType.EXPENSE),
+                CustomCategory("Tutoring", TransactionType.INCOME)
+            )
+        )
+        advanceUntilIdle()
+
+        val categories = viewModel.categories.value!!
+        assertTrue("Pets" in categories)
+        assertFalse("Tutoring" in categories)
+    }
+
+    @Test
+    fun save_usesTheChosenAccount() = runTest {
+        val dao = FakeTransactionDao()
+        viewModel(dao).save("50", "Food", accountId = 9)
+        advanceUntilIdle()
+
+        assertEquals(9L, dao.getAll().single().accountId)
     }
 }

@@ -2,7 +2,7 @@
 
 [![Android CI](https://github.com/Sajith22/MyFinance/actions/workflows/android-ci.yml/badge.svg)](https://github.com/Sajith22/MyFinance/actions/workflows/android-ci.yml)
 
-A personal finance tracker for Android, written in Kotlin. Record your income and expenses, set a monthly budget, and see where your money goes by category. All data stays on the device.
+A personal finance tracker for Android, written in Kotlin. Record your income and expenses in seconds, set budgets, split costs with roommates, and see where your money goes. In English, Sinhala and Tamil. All data stays on the device.
 
 Built as a second-year university project for a Mobile Application Development module.
 
@@ -10,19 +10,40 @@ Built as a second-year university project for a Mobile Application Development m
 
 ## Screenshots
 
+These are from v1.1.0. The unreleased version has a new design.
+
 | Home | Add transaction | Analysis | Budget | Settings |
 |:---:|:---:|:---:|:---:|:---:|
 | <img src="screenshots/home.jpg" width="160" alt="Home screen with balance and monthly budget"> | <img src="screenshots/add.jpg" width="160" alt="Add transaction form"> | <img src="screenshots/analysis.jpg" width="160" alt="Spending by category"> | <img src="screenshots/budget.jpg" width="160" alt="Monthly budget and currency setup"> | <img src="screenshots/settings.jpg" width="160" alt="Settings with data export and import"> |
 
 ## Features
 
-- **Dashboard.** Shows your current balance (total income minus total expenses) and a progress bar for this month's spending against your budget.
-- **Transactions.** Add, edit and delete income and expense entries, each with a title, amount, category and date (picked from a calendar). Delete asks you to confirm first.
-- **Categories.** Income uses Salary, Freelance, Investments, Gift and Other. Expenses use Food, Transport, Bills, Entertainment, Shopping, Health, Education and Other.
-- **Spending analysis.** Breaks down expenses by category with amounts and percentages. You can filter by This Month, Last Month, This Year or All Time.
-- **Monthly budget.** Set a budget and choose a currency (USD, EUR, GBP, JPY, CAD, AUD, INR or LKR). The app sends a notification when you reach 90% of the budget and again when you go over it (it asks for notification permission on Android 13+).
-- **Backup and restore.** Export all transactions to a JSON file, and import it again later or on another phone.
-- **Navigation.** A bottom menu on every main screen: Home, Analysis, Budget and Settings.
+These are in the current code. The released APK (v1.1.0) has fewer; see the [changelog](#changelog).
+
+**Every day**
+- **Quick add.** Type an amount and tap a category to save an expense. The categories you use most come first.
+- **Transactions.** Add, edit and delete income, expenses and transfers. Swipe to delete, with undo.
+- **Bank messages.** Share a bank's SMS with the app and it fills in the amount and the shop. The app never reads your messages itself.
+- **Search and filters.** Find transactions by text, type, category, date or amount, with totals for what's found.
+- **Recurring transactions.** Rent, an allowance or a subscription is added for you every day, week, month or year.
+
+**Staying in control**
+- **Budgets.** One for the whole month and one for each category. You're notified at 90% and again when a budget is used up.
+- **Analysis.** Income and expenses for the last six months in a chart, and spending by category.
+- **Accounts.** Cash, bank and card accounts, each with its own balance, and transfers between them.
+- **Saving goals.** Follow your progress, see how much to save each month, and get reminders.
+- **Custom categories.** Add your own to the built-in ones.
+
+**With roommates**
+- **Split costs.** Share an expense equally or by amount. The app works out who owes whom with the fewest payments it can, and you can send the summary to the others.
+
+**The app itself**
+- **English, Sinhala and Tamil**, and a light or dark theme.
+- **App lock** with the phone's fingerprint or PIN.
+- **Home-screen widget** with your balance and a quick-add button.
+- **Backup.** Save everything to a file. When you open it again, merge it with your data or replace your data.
+- **Reports** as a spreadsheet (CSV) or PDF.
+- **8 currencies:** USD, EUR, GBP, JPY, CAD, AUD, INR and LKR.
 
 ## Install
 
@@ -37,10 +58,12 @@ The app isn't on the Google Play Store, so Android shows a warning for apps inst
 | | |
 |---|---|
 | Language | Kotlin 2.0 |
-| UI | XML layouts, Material Components, RecyclerView, BottomNavigationView |
-| Architecture | MVVM: Activities, ViewModels (StateFlow), repositories |
-| Storage | Room (SQLite) database for transactions; settings in SharedPreferences; JSON (Gson) for backup files |
-| Testing | JUnit and kotlinx-coroutines-test unit tests; instrumented tests for the database migration |
+| UI | Jetpack Compose with Material 3, Navigation Compose |
+| Architecture | MVVM: Compose screens, ViewModels (StateFlow), repositories |
+| Storage | Room (SQLite) database; settings in SharedPreferences; JSON (Gson) for backup files |
+| Background work | WorkManager for recurring transactions and reminders |
+| Security | AndroidX Biometric for the app lock |
+| Testing | JUnit and kotlinx-coroutines-test unit tests; instrumented tests for the database, its migrations and backups |
 | CI | GitHub Actions: unit tests, lint, debug APK and emulator tests on every push |
 | Build | Gradle (Kotlin DSL), Android Gradle Plugin 8.9 |
 | Android | Min SDK 21 (Android 5.0), target SDK 35 (Android 15) |
@@ -49,23 +72,18 @@ The app isn't on the Google Play Store, so Android shows a warning for apps inst
 
 ```
 app/src/main/java/com/sajith/myfinance/
-├── MainActivity.kt              Dashboard: balance, budget progress, transaction list
-├── AddTransactionActivity.kt    Add or edit a transaction
-├── CategoryAnalysisActivity.kt  Spending by category, with time filters
-├── BudgetSetupActivity.kt       Monthly budget and currency
-├── SettingsActivity.kt          Backup export and import
-├── BaseNavigationActivity.kt    Shared bottom navigation
-├── MyFinanceApp.kt              Creates the database and repositories once
-├── ui/                          A ViewModel for each screen
-├── domain/                      Balance, budget and category calculations; form checks
-├── data/
-│   ├── AppDatabase.kt           Room database
-│   ├── TransactionDao.kt        Database queries
-│   ├── TransactionRepository.kt Reads and changes transactions; backup export and import
-│   ├── SettingsRepository.kt    Budget and currency settings
-│   └── LegacyJsonMigration.kt   One-time move of v1.1.0 data into the database
-├── adapters/                    RecyclerView adapters for transactions and categories
-└── models/                      Transaction, Category, CategorySummary
+├── MainActivity.kt    The only activity; opens the right screen for widgets and shared text
+├── MyFinanceApp.kt    Creates the database and repositories once
+├── ui/                Navigation, theme and a ViewModel for each screen
+│   ├── screens/       The Compose screens
+│   └── components/    Parts that several screens share
+├── domain/            Calculations with no Android code: balances, budgets, splitting, goals
+├── data/              Room database, backups, settings, and the move from v1.1.0's JSON file
+├── models/            What the database stores
+├── background/        The daily check and notifications
+├── export/            CSV and PDF reports
+├── lock/              App lock
+└── widget/            Home-screen widget
 ```
 
 ## Build from source
@@ -90,11 +108,18 @@ To run the tests:
 ## Known limitations
 
 - Data is stored only on the device. Uninstalling the app deletes it, so export a backup first.
-- Importing a backup replaces all current transactions rather than merging them (the app asks you to confirm first).
+- Bank messages have to be shared with the app one at a time. Reading them automatically needs SMS access, which Google Play allows only for a few kinds of app.
+- Shared costs are kept on your phone only; roommates don't see them unless you send the summary.
+- Backups made by the unreleased version can't be opened in v1.1.0. Older backups still open in the new one.
+- The Sinhala and Tamil translations haven't been checked by native speakers yet.
 
 ## Changelog
 
 **Unreleased**
+- New: quick add, search and filters, recurring transactions, category budgets, custom categories, accounts and transfers, saving goals, splitting costs, reports, app lock, and a home-screen widget.
+- New: Sinhala and Tamil, and a choice of light or dark theme.
+- New design, rebuilt with Jetpack Compose and Material 3, with a six-month chart on Analysis.
+- Backups now hold everything in the app, and can be merged with your data instead of replacing it.
 - Transactions are now stored in a Room database. On first launch, existing data moves over from the old JSON file automatically, and the old file is kept as `transactions.json.migrated`.
 - Importing a backup is all-or-nothing: if the file has an unreadable entry, nothing changes.
 - The screens keep what you've entered when the phone is rotated, and budget alerts no longer repeat after a rotation.

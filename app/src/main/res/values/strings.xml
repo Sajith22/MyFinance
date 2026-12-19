@@ -1,27 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">My Finance</string>
-    <string name="delete">Delete</string>
-    <string name="edit">Edit</string>
-    <string name="analysis">Analysis</string>
-    <string name="budget">Budget</string>
+    <!-- General -->
+    <string name="app_name" translatable="false">My Finance</string>
     <string name="home">Home</string>
+    <string name="analysis">Analysis</string>
+    <string name="split">Split</string>
+    <string name="budget">Budget</string>
+    <string name="more">More</string>
     <string name="settings">Settings</string>
+    <string name="add">Add</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="apply">Apply</string>
+    <string name="undo">Undo</string>
+    <string name="back">Back</string>
+    <string name="name">Name</string>
+    <string name="save_failed">Couldn\'t save. Try again.</string>
+    <string name="name_invalid">Enter a name that isn\'t used yet</string>
+    <string name="name_amount_invalid">Enter a name and an amount above zero</string>
+    <string name="title_amount_invalid">Enter a title and an amount above zero</string>
+    <!-- %1$s is the part, %2$s the whole, e.g. "LKR 200.00 of LKR 500.00" -->
+    <string name="amount_of">%1$s of %2$s</string>
+
+    <!-- Home -->
+    <string name="current_balance">Current balance</string>
+    <string name="monthly_budget">Monthly budget</string>
+    <string name="no_budget_set">No budget set. Tap to add one.</string>
+    <string name="no_transactions_title">No transactions yet</string>
+    <string name="no_transactions_text">Add what you spend and receive, and your balance will show here.</string>
+    <string name="add_first_expense">Add an expense</string>
+    <string name="transaction_deleted">Transaction deleted</string>
 
     <!-- Quick add -->
     <string name="quick_add_title">Quick expense</string>
-    <string name="quick_add_amount">Amount</string>
     <string name="quick_add_pick_category">Tap a category to save</string>
     <string name="quick_add_more_details">Income or more details</string>
-    <string name="quick_add_invalid_amount">Enter an amount above zero</string>
     <!-- %1$s is the category, %2$s the amount with its currency -->
     <string name="quick_add_added">Added %1$s: %2$s</string>
-    <string name="quick_add_failed">Couldn\'t save the expense</string>
-    <string name="undo">Undo</string>
+
+    <!-- Add or edit a transaction -->
+    <string name="add_transaction">Add transaction</string>
+    <string name="edit_transaction">Edit transaction</string>
+    <string name="transactions">Transactions</string>
+    <string name="income">Income</string>
+    <string name="expense">Expense</string>
+    <string name="expenses">Expenses</string>
+    <string name="transfer">Transfer</string>
+    <string name="amount">Amount</string>
+    <string name="field_title">Title</string>
+    <string name="field_title_optional">Title (optional)</string>
+    <string name="account">Account</string>
+    <string name="from_account">From account</string>
+    <string name="to_account">To account</string>
+    <string name="transfer_needs_accounts">To move money you need a second account. Add one under More, Accounts.</string>
+    <string name="repeat">Repeat</string>
+    <string name="repeat_never">Doesn\'t repeat</string>
+    <string name="every_day">Every day</string>
+    <string name="every_week">Every week</string>
+    <string name="every_month">Every month</string>
+    <string name="every_year">Every year</string>
+    <string name="enter_title">Enter a title</string>
+    <string name="enter_amount">Enter an amount</string>
+    <string name="amount_above_zero">Enter an amount above zero</string>
+    <string name="select_category">Choose a category</string>
+    <string name="select_to_account">Choose the account the money goes to</string>
+    <string name="choose_two_accounts">Choose two different accounts</string>
+    <string name="transaction_added">Transaction added</string>
+    <string name="transaction_updated">Transaction updated</string>
+    <string name="transaction_not_found">Transaction not found</string>
+    <string name="recurring_added">Recurring transaction added</string>
+    <string name="share_target">Add to My Finance</string>
+    <string name="share_no_amount">There\'s no amount in that text</string>
+
+    <!-- Categories. The built-in names are stored in English; these are how they're shown. -->
+    <string name="category_salary">Salary</string>
+    <string name="category_freelance">Freelance</string>
+    <string name="category_investments">Investments</string>
+    <string name="category_gift">Gift</string>
+    <string name="category_food">Food</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_bills">Bills</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_health">Health</string>
+    <string name="category_education">Education</string>
+    <string name="category_other">Other</string>
+    <string name="categories">Categories</string>
+    <string name="add_category">Add category</string>
+    <string name="edit_category">Edit category</string>
+    <string name="your_categories">Your categories</string>
+    <string name="your_categories_empty">None yet. Add one with the + button.</string>
+    <string name="built_in_categories">Built-in categories</string>
+    <string name="delete_category_text">If you delete it, transactions that use it keep it.</string>
 
     <!-- Search and filters -->
     <string name="search_title">Search transactions</string>
     <string name="search_hint">Title or category</string>
-    <string name="search_no_results">No transactions match. Try fewer filters.</string>
+    <string name="search_no_results">No transactions match</string>
+    <string name="search_no_results_text">Try fewer filters or another word.</string>
     <plurals name="search_count">
         <item quantity="one">%d transaction</item>
         <item quantity="other">%d transactions</item>
@@ -33,15 +112,182 @@
     <string name="filter_date">Date</string>
     <string name="filter_amount">Amount</string>
     <string name="filter_any">Any</string>
-    <string name="filter_clear">Clear all</string>
+    <string name="filter_clear">Clear</string>
     <string name="filter_custom_dates">Choose dates</string>
-    <string name="income">Income</string>
-    <string name="expenses">Expenses</string>
-    <string name="apply">Apply</string>
     <string name="range">%1$s – %2$s</string>
     <string name="amount_min">From</string>
     <string name="amount_max">To</string>
     <string name="amount_at_least">%1$s or more</string>
     <string name="amount_at_most">Up to %1$s</string>
     <string name="amount_range_invalid">Enter a To amount that isn\'t below From</string>
+    <string name="this_month">This month</string>
+    <string name="last_month">Last month</string>
+    <string name="this_year">This year</string>
+    <string name="all_time">All time</string>
+
+    <!-- Analysis -->
+    <string name="last_six_months">Last six months</string>
+    <string name="spending_by_category">Spending by category</string>
+    <string name="total_expenses">Total expenses: %1$s</string>
+    <string name="no_expenses_title">No expenses in this period</string>
+    <string name="no_expenses_text">Choose another period, or add an expense on Home.</string>
+
+    <!-- Budgets -->
+    <string name="spent_this_month">Spent this month: %1$s</string>
+    <string name="tap_to_set_budget">Tap to set a budget</string>
+    <string name="category_budgets">Category budgets</string>
+    <string name="category_budgets_text">Set a limit for a single category, such as Food.</string>
+    <string name="add_category_budget">Add a category budget</string>
+    <string name="amount_per_month">Amount per month</string>
+    <string name="budget_left">%1$s left</string>
+    <string name="budget_over_by">Over by %1$s</string>
+    <string name="budget_alerts">Budget alerts</string>
+    <string name="budget_alert">Budget alert</string>
+    <string name="budget_near" formatted="false">You\'ve used 90% of your monthly budget.</string>
+    <string name="budget_over">You\'ve used up your monthly budget.</string>
+    <string name="category_budget_near">You\'ve used 90%% of your %1$s budget.</string>
+    <string name="category_budget_over">You\'ve used up your %1$s budget.</string>
+
+    <!-- Accounts -->
+    <string name="accounts">Accounts</string>
+    <string name="account_cash">Cash</string>
+    <string name="account_bank">Bank</string>
+    <string name="account_card">Card</string>
+    <string name="add_account">Add account</string>
+    <string name="edit_account">Edit account</string>
+    <string name="opening_balance">Opening balance</string>
+    <string name="opening_balance_text">What was in it before your first transaction. Use a minus for money owed.</string>
+    <string name="account_invalid">Enter a name, and a number for the balance</string>
+    <string name="account_in_use">This account has transactions. Delete them or move them to another account first.</string>
+    <string name="transfer_money">Move money between accounts</string>
+
+    <!-- Recurring transactions -->
+    <string name="recurring_title">Recurring transactions</string>
+    <string name="no_recurring_title">Nothing repeats yet</string>
+    <string name="no_recurring_text">For rent, an allowance or a subscription: add a transaction and choose how often it repeats.</string>
+    <string name="edit_recurring">Edit recurring transaction</string>
+    <string name="edit_recurring_text">Changes apply from the next time. Transactions already added stay as they are.</string>
+    <string name="next_date">Next: %1$s</string>
+    <string name="active">Active</string>
+    <string name="paused">Paused</string>
+    <plurals name="recurring_added_count">
+        <item quantity="one">%d transaction was added.</item>
+        <item quantity="other">%d transactions were added.</item>
+    </plurals>
+
+    <!-- Saving goals -->
+    <string name="goals">Saving goals</string>
+    <string name="add_goal">Add goal</string>
+    <string name="edit_goal">Edit goal</string>
+    <string name="no_goals_title">No saving goals yet</string>
+    <string name="no_goals_text">Choose something to save for, like a laptop or a trip, and follow your progress.</string>
+    <string name="goal_name">What are you saving for?</string>
+    <string name="goal_target">Amount you need</string>
+    <string name="goal_date">Reach it by</string>
+    <string name="no_date">No date</string>
+    <string name="remind_me">Remind me to save</string>
+    <string name="reminder_none">Never</string>
+    <string name="add_money">Add money</string>
+    <string name="take_out">Take out</string>
+    <string name="goal_money_text">This only keeps count. It doesn\'t change your account balances.</string>
+    <string name="goal_reached">Goal reached!</string>
+    <string name="goal_date_passed">The date was %1$s</string>
+    <!-- %1$s is an amount, %2$s a date -->
+    <string name="goal_per_month">Save %1$s a month to reach it by %2$s</string>
+    <string name="goal_reminder_title">Saving for %1$s</string>
+    <string name="goal_reminder_text">You\'ve saved %1$d%%. Time to add a little more?</string>
+
+    <!-- Splitting costs -->
+    <string name="split_title">Split costs</string>
+    <string name="me">You</string>
+    <string name="people">People</string>
+    <string name="add_person">Add a person</string>
+    <string name="edit_person">Edit person</string>
+    <string name="person_in_use">This person is in a shared expense. Delete that first.</string>
+    <string name="no_people_title">Share costs with roommates</string>
+    <string name="no_people_text">Add the people you share with, then the rent, food or bills. The app works out who owes whom.</string>
+    <string name="who_owes">Who owes whom</string>
+    <string name="all_settled">Everyone is settled up.</string>
+    <string name="you_owe">You owe %1$s</string>
+    <string name="owes_you">%1$s owes you</string>
+    <string name="owes">%1$s owes %2$s</string>
+    <string name="gets_back">Gets back %1$s</string>
+    <string name="still_owes">Owes %1$s</string>
+    <string name="settled">Settled up</string>
+    <string name="settle_up">Settle up</string>
+    <!-- %1$s is e.g. "You paid Nimal", %2$s an amount -->
+    <string name="settle_question">%1$s %2$s. Is that right?</string>
+    <string name="settle_confirm">Yes, it\'s paid</string>
+    <string name="you_paid_person">You paid %1$s</string>
+    <string name="person_paid_you">%1$s paid you</string>
+    <string name="person_paid_person">%1$s paid %2$s</string>
+    <string name="shared_expenses">Shared expenses</string>
+    <string name="no_shared_expenses">None yet. Add one with the + button.</string>
+    <string name="add_shared_expense">Add a shared expense</string>
+    <string name="paid_by">Paid by %1$s</string>
+    <string name="paid_by_you">Paid by you</string>
+    <string name="shared_by">Shared by %1$s</string>
+    <string name="who_paid">Who paid?</string>
+    <string name="who_shares">Who shares it?</string>
+    <string name="custom_amounts">Enter each person\'s amount</string>
+    <string name="count_own_share">Add my share to my expenses</string>
+    <string name="split_choose_people">Choose who shares it</string>
+    <string name="split_shares_dont_add_up">The amounts must add up to the total</string>
+    <string name="delete_shared_title">Delete this shared expense?</string>
+    <string name="delete_shared_text">Everyone\'s balances will change.</string>
+    <string name="delete_shared_with_own">Everyone\'s balances will change, and your share will be removed from your expenses.</string>
+    <string name="share_summary">Share summary</string>
+    <string name="share_summary_title">Shared costs (My Finance)</string>
+    <!-- Used in a message to other people, so never "you" -->
+    <string name="share_line">%1$s pays %2$s: %3$s</string>
+    <string name="share_me">Me</string>
+
+    <!-- Settings -->
+    <string name="currency">Currency</string>
+    <string name="language">Language</string>
+    <string name="follow_phone">Same as the phone</string>
+    <string name="theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="app_lock">App lock</string>
+    <string name="app_lock_text">Asks for your fingerprint or your phone\'s PIN, and hides amounts on the widget</string>
+    <string name="app_lock_unavailable">Set up a screen lock in your phone\'s settings first</string>
+    <string name="locked">My Finance is locked</string>
+    <string name="unlock">Unlock</string>
+    <string name="unlock_title">Confirm it\'s you</string>
+    <string name="reminders">Reminders</string>
+    <string name="daily_reminder">Daily reminder</string>
+    <string name="daily_reminder_about">On days when you haven\'t added anything</string>
+    <string name="daily_reminder_title">Did you spend anything today?</string>
+    <string name="daily_reminder_text">Add it now while you remember.</string>
+    <string name="reminder_time">Time for reminders</string>
+
+    <!-- Backups and reports -->
+    <string name="backup_title">Backup</string>
+    <string name="export_backup">Save a backup</string>
+    <string name="export_backup_text">A file with everything in the app</string>
+    <string name="import_backup">Open a backup</string>
+    <string name="import_backup_text">Combine it with your data, or replace your data</string>
+    <string name="import_question">Merge adds what\'s missing and keeps everything on this phone. Replace deletes what\'s on this phone first.</string>
+    <string name="import_merge">Merge</string>
+    <string name="import_replace">Replace</string>
+    <!-- Numbers of transactions -->
+    <string name="import_merged">Added %1$d transactions. %2$d were already here.</string>
+    <string name="import_replaced">Backup restored: %1$d transactions</string>
+    <string name="import_failed">That file isn\'t a valid backup. Nothing was changed.</string>
+    <string name="export_done">File saved</string>
+    <string name="export_failed">Couldn\'t save the file</string>
+    <string name="no_file_picker">This phone has no app for choosing files</string>
+    <string name="reports">Reports</string>
+    <string name="export_csv">Spreadsheet (CSV)</string>
+    <string name="export_csv_text">Opens in Excel or Google Sheets</string>
+    <string name="export_pdf">Report (PDF)</string>
+    <string name="export_pdf_text">Totals and transactions, ready to print</string>
+    <string name="report_title">Finance report</string>
+    <!-- %1$s is e.g. "This month", %2$s today's date -->
+    <string name="report_period">%1$s. Made on %2$s.</string>
+    <string name="report_net">Income minus expenses</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_description">Your balance, and a button to add an expense</string>
 </resources>

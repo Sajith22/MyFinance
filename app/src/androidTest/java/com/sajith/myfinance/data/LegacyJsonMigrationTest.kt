@@ -41,15 +41,20 @@ class LegacyJsonMigrationTest {
 
     @Test
     fun movesAllTransactionsAndKeepsTheOldFileAsBackup() = runBlocking {
-        val old = listOf(
-            Transaction(1, "Lunch", 450.0, "Food", 100, TransactionType.EXPENSE),
-            Transaction(2, "Allowance", 15000.0, "Gift", 200, TransactionType.INCOME)
+        legacyFile.writeText(
+            """[{"id":1,"title":"Lunch","amount":450.0,"category":"Food","date":100,"type":"EXPENSE"},
+                {"id":2,"title":"Allowance","amount":15000.0,"category":"Gift","date":200,"type":"INCOME"}]"""
         )
-        legacyFile.writeText(TransactionJson.toJson(old))
 
         LegacyJsonMigration(dir, dao).runIfNeeded()
 
-        assertEquals(old, dao.getAll())
+        assertEquals(
+            listOf(
+                Transaction(1, "Lunch", 450.0, "Food", 100, TransactionType.EXPENSE),
+                Transaction(2, "Allowance", 15000.0, "Gift", 200, TransactionType.INCOME)
+            ),
+            dao.getAll()
+        )
         assertFalse(legacyFile.exists())
         assertTrue(migratedFile.exists())
     }
@@ -57,7 +62,7 @@ class LegacyJsonMigrationTest {
     @Test
     fun runsOnlyOnce() = runBlocking {
         legacyFile.writeText(
-            TransactionJson.toJson(listOf(Transaction(1, "Bus", 60.0, "Transport", 1, TransactionType.EXPENSE)))
+            """[{"id":1,"title":"Bus","amount":60.0,"category":"Transport","date":1,"type":"EXPENSE"}]"""
         )
         val migration = LegacyJsonMigration(dir, dao)
         migration.runIfNeeded()

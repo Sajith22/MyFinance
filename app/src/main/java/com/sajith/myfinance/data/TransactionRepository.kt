@@ -9,7 +9,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.withContext
 
 /**
  * The single place the app reads and changes transactions.
@@ -21,7 +20,7 @@ class TransactionRepository(
     private val dao: TransactionDao,
     migration: LegacyJsonMigration,
     scope: CoroutineScope,
-    /** Runs file and JSON work off the main thread; tests pass their own. */
+    /** Runs the migration off the main thread; tests pass their own. */
     private val workDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
 
@@ -33,7 +32,7 @@ class TransactionRepository(
         }
     }
 
-    /** All transactions, oldest first. Emits a new list whenever any transaction changes. */
+    /** All transactions, in the order they were added. Emits a new list whenever any transaction changes. */
     fun observeAll(): Flow<List<Transaction>> = flow {
         migrationDone.await()
         emitAll(dao.observeAll())
@@ -59,33 +58,11 @@ class TransactionRepository(
         dao.deleteById(id)
     }
 
-    /** All transactions as backup JSON (same format as v1.1.0 backups). */
-    suspend fun exportJson(): String {
-        migrationDone.await()
-        val all = dao.getAll()
-        return withContext(workDispatcher) { TransactionJson.toJson(all) }
-    }
+    /** Puts back a transaction that was just deleted. */
+    suspend fun restore(transaction: Transaction) = dao.insertAll(listOf(transaction))
 
-    /**
-     * Replaces all transactions with those in [json]. Returns false, and changes nothing,
-     * if the file isn't a valid backup or contains any unreadable entry.
-     */
-    suspend fun importJson(json: String): Boolean {
-        migrationDone.await()
-        return try {
-            val parsed = withContext(workDispatcher) { TransactionJson.parse(json) }
-            if (parsed.skipped > 0) {
-                Log.w(TAG, "Import rejected: ${parsed.skipped} unreadable transactions")
-                false
-            } else {
-                dao.replaceAll(parsed.transactions)
-                true
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error importing transactions", e)
-            false
-        }
-    }
+    /** Waits until data from v1.1.0 and earlier is in the database. */
+    suspend fun awaitMigration() = migrationDone.await()
 
     private companion object {
         const val TAG = "TransactionRepository"

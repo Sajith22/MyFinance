@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sajith.myfinance.data.SettingsRepository
 import com.sajith.myfinance.data.TransactionRepository
 import com.sajith.myfinance.domain.FinanceCalculator
+import com.sajith.myfinance.domain.MonthTotals
 import com.sajith.myfinance.domain.TimeFrame
 import com.sajith.myfinance.models.CategorySummary
 import com.sajith.myfinance.myFinanceApp
@@ -21,7 +22,9 @@ import java.util.Calendar
 data class CategoryAnalysisUiState(
     val currency: String,
     val totalExpenses: Double,
-    val categories: List<CategorySummary>
+    val categories: List<CategorySummary>,
+    /** The last six months, oldest first, whatever time frame is chosen. */
+    val months: List<MonthTotals>
 )
 
 class CategoryAnalysisViewModel(
@@ -42,7 +45,12 @@ class CategoryAnalysisViewModel(
         val breakdown = FinanceCalculator.categoryBreakdown(
             FinanceCalculator.inTimeFrame(transactions, frame, now())
         )
-        CategoryAnalysisUiState(settings.currency, breakdown.totalExpenses, breakdown.categories)
+        CategoryAnalysisUiState(
+            currency = settings.currency,
+            totalExpenses = breakdown.totalExpenses,
+            categories = breakdown.categories,
+            months = FinanceCalculator.monthlyTotals(transactions, now())
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     fun setTimeFrame(frame: TimeFrame) {
@@ -51,8 +59,6 @@ class CategoryAnalysisViewModel(
 
     companion object {
         private const val KEY_TIME_FRAME = "time_frame"
-        // Keeps the data flowing through a screen rotation, but stops soon after leaving
-        private const val STOP_TIMEOUT_MS = 5_000L
 
         val Factory = viewModelFactory {
             initializer {

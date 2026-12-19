@@ -2,6 +2,11 @@ package com.sajith.myfinance.ui
 
 import com.sajith.myfinance.data.AppSettings
 import com.sajith.myfinance.domain.BudgetAlert
+import com.sajith.myfinance.models.Account
+import com.sajith.myfinance.models.AccountType
+import com.sajith.myfinance.models.CategoryBudget
+import com.sajith.myfinance.testutil.FakeAccountDao
+import com.sajith.myfinance.testutil.FakeCategoryDao
 import com.sajith.myfinance.testutil.FakeSettingsRepository
 import com.sajith.myfinance.testutil.FakeTransactionDao
 import com.sajith.myfinance.testutil.MainDispatcherRule
@@ -9,6 +14,7 @@ import com.sajith.myfinance.testutil.dateOf
 import com.sajith.myfinance.testutil.expense
 import com.sajith.myfinance.testutil.income
 import com.sajith.myfinance.testutil.repositoryOver
+import com.sajith.myfinance.testutil.transfer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -31,19 +37,26 @@ class HomeViewModelTest {
 
     private val today = dateOf(2026, 12, 18)
 
-    private fun TestScope.homeViewModel(dao: FakeTransactionDao, settings: FakeSettingsRepository) =
+    private fun TestScope.homeViewModel(
+        dao: FakeTransactionDao,
+        settings: FakeSettingsRepository,
+        accounts: FakeAccountDao = FakeAccountDao(),
+        categories: FakeCategoryDao = FakeCategoryDao()
+    ) =
         HomeViewModel(
             repositoryOver(dao, backgroundScope, mainRule.dispatcher),
             settings,
+            accounts,
+            categories,
             now = { today.clone() as Calendar }
         )
 
-    private fun TestScope.collectAlerts(viewModel: HomeViewModel): List<BudgetAlert> {
-        val alerts = mutableListOf<BudgetAlert>()
+    private fun TestScope.collectNotices(viewModel: HomeViewModel): List<BudgetNotice> {
+        val notices = mutableListOf<BudgetNotice>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.budgetAlerts.toList(alerts)
+            viewModel.budgetNotices.toList(notices)
         }
-        return alerts
+        return notices
     }
 
     @Test
@@ -84,7 +97,7 @@ class HomeViewModelTest {
     fun budgetAlerts_areSentOncePerLevel() = runTest {
         val dao = FakeTransactionDao(listOf(expense(1, 500.0)))
         val viewModel = homeViewModel(dao, FakeSettingsRepository(AppSettings("LKR", 1000.0)))
-        val alerts = collectAlerts(viewModel)
+        val notices = collectNotices(viewModel)
 
         dao.insert(expense(2, 400.0)) // 90%: warn
         advanceUntilIdle()
@@ -94,14 +107,17 @@ class HomeViewModelTest {
         dao.insert(expense(4, 100.0)) // 105%: over
         advanceUntilIdle()
 
-        assertEquals(listOf(BudgetAlert.NEAR_LIMIT, BudgetAlert.OVER_LIMIT), alerts)
+        assertEquals(
+            listOf(BudgetNotice(null, BudgetAlert.NEAR_LIMIT), BudgetNotice(null, BudgetAlert.OVER_LIMIT)),
+            notices
+        )
     }
 
     @Test
     fun budgetAlerts_repeatAfterSpendingDropsBelowTheLimit() = runTest {
         val dao = FakeTransactionDao(listOf(expense(1, 950.0)))
         val viewModel = homeViewModel(dao, FakeSettingsRepository(AppSettings("LKR", 1000.0)))
-        val alerts = collectAlerts(viewModel)
+        val notices = collectNotices(viewModel)
         advanceUntilIdle()
 
         dao.deleteById(1)              // back to 0%
@@ -109,7 +125,35 @@ class HomeViewModelTest {
         dao.insert(expense(2, 920.0))  // 92% again
         advanceUntilIdle()
 
-        assertEquals(listOf(BudgetAlert.NEAR_LIMIT, BudgetAlert.NEAR_LIMIT), alerts)
+        assertEquals(List(2) { BudgetNotice(null, BudgetAlert.NEAR_LIMIT) }, notices)
+    }
+
+    @Test
+    fun categoryBudget_getsItsOwnNotice() = runTest {
+        val dao = FakeTransactionDao()
+        val categories = FakeCategoryDao().apply { setBudget(CategoryBudget("Food", 100.0)) }
+        val viewModel = homeViewModel(dao, FakeSettingsRepository(), categories = categories)
+        val notices = collectNotices(viewModel)
+
+        dao.insert(expense(1, 500.0, "Transport"))
+        dao.insert(expense(2, 100.0, "Food"))
+        advanceUntilIdle()
+
+        assertEquals(listOf(BudgetNotice("Food", BudgetAlert.OVER_LIMIT)), notices)
+    }
+
+    @Test
+    fun balance_countsOpeningBalancesButNotTransfers() = runTest {
+        val bank = Account(2, "Bank", AccountType.BANK, openingBalance = 1000.0)
+        val dao = FakeTransactionDao(listOf(transfer(1, 300.0, from = 2, to = 1), expense(2, 50.0)))
+        val viewModel = homeViewModel(
+            dao, FakeSettingsRepository(), accounts = FakeAccountDao(Account.DEFAULT, bank)
+        )
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value!!
+        assertEquals(950.0, state.balance, 0.001)
+        assertEquals(listOf(250.0, 700.0), state.accounts.map { it.balance })
     }
 
     @Test

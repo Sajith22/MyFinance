@@ -5,8 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.sajith.myfinance.data.CategoryDao
 import com.sajith.myfinance.data.TransactionRepository
 import com.sajith.myfinance.domain.Categories
+import com.sajith.myfinance.domain.parseAmount
+import com.sajith.myfinance.models.Account
 import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.models.TransactionType
 import com.sajith.myfinance.myFinanceApp
@@ -14,7 +17,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,6 +30,7 @@ import kotlinx.coroutines.launch
  */
 class QuickAddViewModel(
     private val repository: TransactionRepository,
+    categoryDao: CategoryDao,
     private val now: () -> Long = { System.currentTimeMillis() }
 ) : ViewModel() {
 
@@ -36,9 +40,9 @@ class QuickAddViewModel(
     }
 
     /** Expense categories, the most used first. Null until the first data arrives. */
-    val categories: StateFlow<List<String>?> = repository.observeAll()
-        .map { Categories.expenseByMostUsed(it) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val categories: StateFlow<List<String>?> = combine(
+        repository.observeAll(), categoryDao.observeCustom(), Categories::expenseByMostUsed
+    ).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val _events = Channel<Event>(Channel.BUFFERED)
     val events: Flow<Event> = _events.receiveAsFlow()
@@ -47,8 +51,8 @@ class QuickAddViewModel(
      * Saves the expense, using the category as its title. Returns false, and saves nothing,
      * if [amountText] isn't a number above zero.
      */
-    fun save(amountText: String, category: String): Boolean {
-        val amount = amountText.toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() } ?: return false
+    fun save(amountText: String, category: String, accountId: Long = Account.DEFAULT_ID): Boolean {
+        val amount = parseAmount(amountText) ?: return false
         val time = now()
         val transaction = Transaction(
             id = time,
@@ -56,7 +60,8 @@ class QuickAddViewModel(
             amount = amount,
             category = category,
             date = time,
-            type = TransactionType.EXPENSE
+            type = TransactionType.EXPENSE,
+            accountId = accountId
         )
         viewModelScope.launch {
             val event = try {
@@ -77,7 +82,10 @@ class QuickAddViewModel(
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { QuickAddViewModel(myFinanceApp().transactionRepository) }
+            initializer {
+                val app = myFinanceApp()
+                QuickAddViewModel(app.transactionRepository, app.database.categoryDao())
+            }
         }
     }
 }

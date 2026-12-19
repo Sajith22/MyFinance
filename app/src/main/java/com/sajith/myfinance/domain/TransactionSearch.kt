@@ -35,7 +35,7 @@ data class DateRange(val startMillis: Long, val endMillis: Long) : Serializable 
 data class TransactionFilter(
     /** Looked for in the title and the category. */
     val query: String = "",
-    /** Null means both income and expenses. */
+    /** Null means every type. */
     val type: TransactionType? = null,
     /** Empty means every category. */
     val categories: Set<String> = emptySet(),
@@ -48,13 +48,19 @@ data class TransactionFilter(
     val isActive get() = this != TransactionFilter()
 }
 
+/** By date, and the last added first within the same moment. */
+val newestFirst: Comparator<Transaction> =
+    compareByDescending<Transaction> { it.date }.thenByDescending { it.id }
+
 object TransactionSearch {
 
     /** The transactions that match every part of [filter], newest first. */
     fun search(
         transactions: List<Transaction>,
         filter: TransactionFilter,
-        now: Calendar
+        now: Calendar,
+        /** A category's name in the user's language, so it can be found by that too. */
+        categoryName: (String) -> String = { it }
     ): List<Transaction> {
         val query = filter.query.trim()
         val dates = filter.customDates
@@ -66,12 +72,13 @@ object TransactionSearch {
         return inDates
             .filter {
                 (it.title.contains(query, ignoreCase = true) ||
-                    it.category.contains(query, ignoreCase = true)) &&
+                    it.category.contains(query, ignoreCase = true) ||
+                    categoryName(it.category).contains(query, ignoreCase = true)) &&
                     (filter.type == null || it.type == filter.type) &&
                     (filter.categories.isEmpty() || it.category in filter.categories) &&
                     (filter.minAmount == null || it.amount >= filter.minAmount) &&
                     (filter.maxAmount == null || it.amount <= filter.maxAmount)
             }
-            .sortedWith(compareByDescending<Transaction> { it.date }.thenByDescending { it.id })
+            .sortedWith(newestFirst)
     }
 }
