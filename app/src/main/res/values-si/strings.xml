@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- General -->
+    <string name="home">මුල් පිටුව</string>
+    <string name="analysis">විශ්ලේෂණය</string>
+    <string name="split">බෙදීම</string>
+    <string name="budget">අයවැය</string>
+    <string name="more">තවත්</string>
+    <string name="settings">සැකසුම්</string>
+    <string name="add">එක් කරන්න</string>
+    <string name="edit">වෙනස් කරන්න</string>
+    <string name="delete">මකන්න</string>
+    <string name="save">සුරකින්න</string>
+    <string name="cancel">අවලංගු කරන්න</string>
+    <string name="ok">හරි</string>
+    <string name="apply">යොදන්න</string>
+    <string name="undo">අහෝසි කරන්න</string>
+    <string name="back">ආපසු</string>
+    <string name="name">නම</string>
+    <string name="save_failed">සුරැකීමට නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="name_invalid">දැනටමත් භාවිත නොවන නමක් ඇතුළත් කරන්න</string>
+    <string name="name_amount_invalid">නමක් සහ බිංදුවට වැඩි මුදලක් ඇතුළත් කරන්න</string>
+    <string name="title_amount_invalid">මාතෘකාවක් සහ බිංදුවට වැඩි මුදලක් ඇතුළත් කරන්න</string>
+    <!-- %1$s is the part, %2$s the whole, e.g. "LKR 200.00 of LKR 500.00" -->
+    <string name="amount_of">%2$s න් %1$s</string>
+
+    <!-- Home -->
+    <string name="current_balance">වත්මන් ශේෂය</string>
+    <string name="monthly_budget">මාසික අයවැය</string>
+    <string name="no_budget_set">අයවැයක් සකසා නැත. එක් කිරීමට තට්ටු කරන්න.</string>
+    <string name="no_transactions_title">තවම ගනුදෙනු නැත</string>
+    <string name="no_transactions_text">ඔබ වියදම් කරන සහ ලැබෙන මුදල් එක් කරන්න. ඔබේ ශේෂය මෙහි පෙන්වයි.</string>
+    <string name="add_first_expense">වියදමක් එක් කරන්න</string>
+    <string name="transaction_deleted">ගනුදෙනුව මකන ලදී</string>
+
+    <!-- Quick add -->
+    <string name="quick_add_title">ඉක්මන් වියදම</string>
+    <string name="quick_add_pick_category">සුරැකීමට වර්ගයක් තට්ටු කරන්න</string>
+    <string name="quick_add_more_details">ආදායම හෝ තවත් විස්තර</string>
+    <!-- %1$s is the category, %2$s the amount with its currency -->
+    <string name="quick_add_added">එක් කළා %1$s: %2$s</string>
+
+    <!-- Add or edit a transaction -->
+    <string name="add_transaction">ගනුදෙනුවක් එක් කරන්න</string>
+    <string name="edit_transaction">ගනුදෙනුව වෙනස් කරන්න</string>
+    <string name="transactions">ගනුදෙනු</string>
+    <string name="income">ආදායම</string>
+    <string name="expense">වියදම</string>
+    <string name="expenses">වියදම්</string>
+    <string name="transfer">මාරුව</string>
+    <string name="amount">මුදල</string>
+    <string name="field_title">මාතෘකාව</string>
+    <string name="field_title_optional">මාතෘකාව (අත්‍යවශ්‍ය නොවේ)</string>
+    <string name="account">ගිණුම</string>
+    <string name="from_account">මෙම ගිණුමෙන්</string>
+    <string name="to_account">මෙම ගිණුමට</string>
+    <string name="transfer_needs_accounts">මුදල් මාරු කිරීමට දෙවන ගිණුමක් අවශ්‍යයි. තවත්, ගිණුම් යටතේ එකක් එක් කරන්න.</string>
+    <string name="repeat">නැවත සිදුවීම</string>
+    <string name="repeat_never">නැවත සිදු නොවේ</string>
+    <string name="every_day">සෑම දිනකම</string>
+    <string name="every_week">සෑම සතියකම</string>
+    <string name="every_month">සෑම මාසයකම</string>
+    <string name="every_year">සෑම වසරකම</string>
+    <string name="enter_title">මාතෘකාවක් ඇතුළත් කරන්න</string>
+    <string name="enter_amount">මුදලක් ඇතුළත් කරන්න</string>
+    <string name="amount_above_zero">බිංදුවට වැඩි මුදලක් ඇතුළත් කරන්න</string>
+    <string name="select_category">වර්ගයක් තෝරන්න</string>
+    <string name="select_to_account">මුදල් යන ගිණුම තෝරන්න</string>
+    <string name="choose_two_accounts">වෙනස් ගිණුම් දෙකක් තෝරන්න</string>
+    <string name="transaction_added">ගනුදෙනුව එක් කරන ලදී</string>
+    <string name="transaction_updated">ගනුදෙනුව යාවත්කාලීන කරන ලදී</string>
+    <string name="transaction_not_found">ගනුදෙනුව හමු නොවීය</string>
+    <string name="recurring_added">පුනරාවර්තන ගනුදෙනුව එක් කරන ලදී</string>
+    <string name="share_target">My Finance වෙත එක් කරන්න</string>
+    <string name="share_no_amount">එම පෙළෙහි මුදලක් නැත</string>
+
+    <!-- Categories. The built-in names are stored in English; these are how they're shown. -->
+    <string name="category_salary">වැටුප</string>
+    <string name="category_freelance">නිදහස් සේවා</string>
+    <string name="category_investments">ආයෝජන</string>
+    <string name="category_gift">තෑගි</string>
+    <string name="category_food">ආහාර</string>
+    <string name="category_transport">ප්‍රවාහනය</string>
+    <string name="category_bills">බිල්පත්</string>
+    <string name="category_entertainment">විනෝදාස්වාදය</string>
+    <string name="category_shopping">සාප්පු සවාරි</string>
+    <string name="category_health">සෞඛ්‍යය</string>
+    <string name="category_education">අධ්‍යාපනය</string>
+    <string name="category_other">වෙනත්</string>
+    <string name="categories">වර්ග</string>
+    <string name="add_category">වර්ගයක් එක් කරන්න</string>
+    <string name="edit_category">වර්ගය වෙනස් කරන්න</string>
+    <string name="your_categories">ඔබේ වර්ග</string>
+    <string name="your_categories_empty">තවම නැත. + බොත්තමෙන් එකක් එක් කරන්න.</string>
+    <string name="built_in_categories">පෙරනිමි වර්ග</string>
+    <string name="delete_category_text">ඔබ එය මැකුවත්, එය භාවිත කරන ගනුදෙනුවල එය එලෙසම පවතී.</string>
+
+    <!-- Search and filters -->
+    <string name="search_title">ගනුදෙනු සොයන්න</string>
+    <string name="search_hint">මාතෘකාව හෝ වර්ගය</string>
+    <string name="search_no_results">ගැළපෙන ගනුදෙනු නැත</string>
+    <string name="search_no_results_text">පෙරහන් අඩු කරන්න, නැතහොත් වෙනත් වචනයක් උත්සාහ කරන්න.</string>
+    <plurals name="search_count">
+        <item quantity="one">ගනුදෙනු %d</item>
+        <item quantity="other">ගනුදෙනු %d</item>
+    </plurals>
+    <!-- %1$s is e.g. "3 transactions", the others are amounts with their currency -->
+    <string name="search_summary">%1$s. වියදම් %2$s, ලැබීම් %3$s</string>
+    <string name="filter_type">ආකාරය</string>
+    <string name="filter_category">වර්ගය</string>
+    <string name="filter_date">දිනය</string>
+    <string name="filter_amount">මුදල</string>
+    <string name="filter_any">ඕනෑම</string>
+    <string name="filter_clear">ඉවත් කරන්න</string>
+    <string name="filter_custom_dates">දින තෝරන්න</string>
+    <string name="range">%1$s – %2$s</string>
+    <string name="amount_min">අවම මුදල</string>
+    <string name="amount_max">උපරිම මුදල</string>
+    <string name="amount_at_least">%1$s හෝ වැඩි</string>
+    <string name="amount_at_most">%1$s දක්වා</string>
+    <string name="amount_range_invalid">උපරිම මුදල අවම මුදලට වඩා අඩු විය නොහැක</string>
+    <string name="this_month">මෙම මාසය</string>
+    <string name="last_month">පසුගිය මාසය</string>
+    <string name="this_year">මෙම වසර</string>
+    <string name="all_time">සියලු කාලය</string>
+
+    <!-- Analysis -->
+    <string name="last_six_months">පසුගිය මාස හය</string>
+    <string name="spending_by_category">වර්ගය අනුව වියදම්</string>
+    <string name="total_expenses">මුළු වියදම්: %1$s</string>
+    <string name="no_expenses_title">මෙම කාලය තුළ වියදම් නැත</string>
+    <string name="no_expenses_text">වෙනත් කාලයක් තෝරන්න, නැතහොත් මුල් පිටුවෙන් වියදමක් එක් කරන්න.</string>
+
+    <!-- Budgets -->
+    <string name="spent_this_month">මෙම මාසයේ වියදම: %1$s</string>
+    <string name="tap_to_set_budget">අයවැයක් සැකසීමට තට්ටු කරන්න</string>
+    <string name="category_budgets">වර්ග අනුව අයවැය</string>
+    <string name="category_budgets_text">ආහාර වැනි එක් වර්ගයකට සීමාවක් සකසන්න.</string>
+    <string name="add_category_budget">වර්ගයකට අයවැයක් එක් කරන්න</string>
+    <string name="amount_per_month">මසකට මුදල</string>
+    <string name="budget_left">%1$s ඉතිරියි</string>
+    <string name="budget_over_by">%1$s කින් ඉක්මවා ඇත</string>
+    <string name="budget_alerts">අයවැය ඇඟවීම්</string>
+    <string name="budget_alert">අයවැය ඇඟවීම</string>
+    <string name="budget_near" formatted="false">ඔබ මාසික අයවැයෙන් 90% ක් භාවිත කර ඇත.</string>
+    <string name="budget_over">ඔබ මාසික අයවැය සම්පූර්ණයෙන් භාවිත කර ඇත.</string>
+    <string name="category_budget_near">ඔබ %1$s අයවැයෙන් 90%% ක් භාවිත කර ඇත.</string>
+    <string name="category_budget_over">ඔබ %1$s අයවැය සම්පූර්ණයෙන් භාවිත කර ඇත.</string>
+
+    <!-- Accounts -->
+    <string name="accounts">ගිණුම්</string>
+    <string name="account_cash">මුදල්</string>
+    <string name="account_bank">බැංකුව</string>
+    <string name="account_card">කාඩ්පත</string>
+    <string name="add_account">ගිණුමක් එක් කරන්න</string>
+    <string name="edit_account">ගිණුම වෙනස් කරන්න</string>
+    <string name="opening_balance">ආරම්භක ශේෂය</string>
+    <string name="opening_balance_text">ඔබේ පළමු ගනුදෙනුවට පෙර එහි තිබූ මුදල. ණය මුදලක් නම් ඍණ ලකුණක් යොදන්න.</string>
+    <string name="account_invalid">නමක් සහ ශේෂය සඳහා අංකයක් ඇතුළත් කරන්න</string>
+    <string name="account_in_use">මෙම ගිණුමේ ගනුදෙනු ඇත. පළමුව ඒවා මකන්න හෝ වෙනත් ගිණුමකට මාරු කරන්න.</string>
+    <string name="transfer_money">ගිණුම් අතර මුදල් මාරු කරන්න</string>
+
+    <!-- Recurring transactions -->
+    <string name="recurring_title">පුනරාවර්තන ගනුදෙනු</string>
+    <string name="no_recurring_title">තවම කිසිවක් පුනරාවර්තනය නොවේ</string>
+    <string name="no_recurring_text">කුලිය, දීමනාව හෝ දායකත්වයක් සඳහා: ගනුදෙනුවක් එක් කර එය නැවත සිදුවන වාර ගණන තෝරන්න.</string>
+    <string name="edit_recurring">පුනරාවර්තන ගනුදෙනුව වෙනස් කරන්න</string>
+    <string name="edit_recurring_text">වෙනස්කම් ඊළඟ වතාවේ සිට අදාළ වේ. දැනටමත් එක් කළ ගනුදෙනු එලෙසම පවතී.</string>
+    <string name="next_date">ඊළඟ: %1$s</string>
+    <string name="active">සක්‍රියයි</string>
+    <string name="paused">විරාම කර ඇත</string>
+    <plurals name="recurring_added_count">
+        <item quantity="one">ගනුදෙනු %d ක් එක් කරන ලදී.</item>
+        <item quantity="other">ගනුදෙනු %d ක් එක් කරන ලදී.</item>
+    </plurals>
+
+    <!-- Saving goals -->
+    <string name="goals">ඉතුරුම් ඉලක්ක</string>
+    <string name="add_goal">ඉලක්කයක් එක් කරන්න</string>
+    <string name="edit_goal">ඉලක්කය වෙනස් කරන්න</string>
+    <string name="no_goals_title">තවම ඉතුරුම් ඉලක්ක නැත</string>
+    <string name="no_goals_text">පරිගණකයක් හෝ චාරිකාවක් වැනි ඉතිරි කිරීමට යමක් තෝරා ඔබේ ප්‍රගතිය බලන්න.</string>
+    <string name="goal_name">ඔබ ඉතිරි කරන්නේ කුමක් සඳහාද?</string>
+    <string name="goal_target">ඔබට අවශ්‍ය මුදල</string>
+    <string name="goal_date">ළඟා විය යුතු දිනය</string>
+    <string name="no_date">දිනයක් නැත</string>
+    <string name="remind_me">ඉතිරි කිරීමට මතක් කරන්න</string>
+    <string name="reminder_none">කිසිදා නැත</string>
+    <string name="add_money">මුදල් එක් කරන්න</string>
+    <string name="take_out">මුදල් ගන්න</string>
+    <string name="goal_money_text">මෙය ගණන් තබා ගැනීම පමණි. ඔබේ ගිණුම් ශේෂ වෙනස් නොවේ.</string>
+    <string name="goal_reached">ඉලක්කයට ළඟා විය!</string>
+    <string name="goal_date_passed">නියමිත දිනය %1$s විය</string>
+    <!-- %1$s is an amount, %2$s a date -->
+    <string name="goal_per_month">%2$s වන විට ළඟා වීමට මසකට %1$s ඉතිරි කරන්න</string>
+    <string name="goal_reminder_title">%1$s සඳහා ඉතිරි කිරීම</string>
+    <string name="goal_reminder_text">ඔබ %1$d%% ක් ඉතිරි කර ඇත. තව ටිකක් එක් කරමුද?</string>
+
+    <!-- Splitting costs -->
+    <string name="split_title">වියදම් බෙදාගැනීම</string>
+    <string name="me">ඔබ</string>
+    <string name="people">පුද්ගලයන්</string>
+    <string name="add_person">පුද්ගලයෙකු එක් කරන්න</string>
+    <string name="edit_person">පුද්ගලයාගේ නම වෙනස් කරන්න</string>
+    <string name="person_in_use">මෙම පුද්ගලයා බෙදාගත් වියදමක සිටී. පළමුව එය මකන්න.</string>
+    <string name="no_people_title">කාමර සගයන් සමඟ වියදම් බෙදාගන්න</string>
+    <string name="no_people_text">ඔබ බෙදාගන්නා අය එක් කර, පසුව කුලිය, ආහාර හෝ බිල්පත් එක් කරන්න. කවුරුන් කාට ණයදැයි යෙදුම ගණනය කරයි.</string>
+    <string name="who_owes">කවුරුන් කාට ණයද</string>
+    <string name="all_settled">සියලු දෙනාගේ ගණන් බේරා ඇත.</string>
+    <string name="you_owe">ඔබ %1$s ට ණයයි</string>
+    <string name="owes_you">%1$s ඔබට ණයයි</string>
+    <string name="owes">%1$s, %2$s ට ණයයි</string>
+    <string name="gets_back">%1$s ලැබිය යුතුයි</string>
+    <string name="still_owes">%1$s ගෙවිය යුතුයි</string>
+    <string name="settled">ගණන් බේරා ඇත</string>
+    <string name="settle_up">ගණන් බේරන්න</string>
+    <!-- %1$s is e.g. "You paid Nimal", %2$s an amount -->
+    <string name="settle_question">%1$s: %2$s. එය නිවැරදිද?</string>
+    <string name="settle_confirm">ඔව්, ගෙවා ඇත</string>
+    <string name="you_paid_person">ඔබ %1$s ට ගෙව්වා</string>
+    <string name="person_paid_you">%1$s ඔබට ගෙව්වා</string>
+    <string name="person_paid_person">%1$s, %2$s ට ගෙව්වා</string>
+    <string name="shared_expenses">බෙදාගත් වියදම්</string>
+    <string name="no_shared_expenses">තවම නැත. + බොත්තමෙන් එකක් එක් කරන්න.</string>
+    <string name="add_shared_expense">බෙදාගත් වියදමක් එක් කරන්න</string>
+    <string name="paid_by">ගෙවූයේ %1$s</string>
+    <string name="paid_by_you">ගෙවූයේ ඔබ</string>
+    <string name="shared_by">බෙදාගත්තේ %1$s</string>
+    <string name="who_paid">ගෙව්වේ කවුද?</string>
+    <string name="who_shares">බෙදාගන්නේ කවුද?</string>
+    <string name="custom_amounts">එක් එක් පුද්ගලයාගේ මුදල ඇතුළත් කරන්න</string>
+    <string name="count_own_share">මගේ කොටස මගේ වියදම්වලට එක් කරන්න</string>
+    <string name="split_choose_people">එය බෙදාගන්නේ කවුදැයි තෝරන්න</string>
+    <string name="split_shares_dont_add_up">මුදල්වල එකතුව මුළු මුදලට සමාන විය යුතුයි</string>
+    <string name="delete_shared_title">මෙම බෙදාගත් වියදම මකන්නද?</string>
+    <string name="delete_shared_text">සියලු දෙනාගේ ශේෂ වෙනස් වේ.</string>
+    <string name="delete_shared_with_own">සියලු දෙනාගේ ශේෂ වෙනස් වන අතර ඔබේ කොටස ඔබේ වියදම්වලින් ඉවත් වේ.</string>
+    <string name="share_summary">සාරාංශය බෙදාගන්න</string>
+    <string name="share_summary_title">බෙදාගත් වියදම් (My Finance)</string>
+    <!-- Used in a message to other people, so never "you" -->
+    <string name="share_line">%1$s, %2$s ට ගෙවිය යුතුයි: %3$s</string>
+    <string name="share_me">මම</string>
+
+    <!-- Settings -->
+    <string name="currency">මුදල් ඒකකය</string>
+    <string name="language">භාෂාව</string>
+    <string name="follow_phone">දුරකථනයේ පරිදි</string>
+    <string name="theme">තේමාව</string>
+    <string name="theme_light">ආලෝකමත්</string>
+    <string name="theme_dark">අඳුරු</string>
+    <string name="app_lock">යෙදුම් අගුල</string>
+    <string name="app_lock_text">ඔබේ ඇඟිලි සලකුණ හෝ දුරකථනයේ PIN අංකය ඉල්ලා, විජට්ටුවේ මුදල් සඟවයි</string>
+    <string name="app_lock_unavailable">පළමුව ඔබේ දුරකථන සැකසුම් තුළ තිර අගුලක් සකසන්න</string>
+    <string name="locked">My Finance අගුළු දමා ඇත</string>
+    <string name="unlock">අගුළු හරින්න</string>
+    <string name="unlock_title">ඔබ බව තහවුරු කරන්න</string>
+    <string name="reminders">මතක් කිරීම්</string>
+    <string name="daily_reminder">දිනපතා මතක් කිරීම</string>
+    <string name="daily_reminder_about">ඔබ කිසිවක් එක් නොකළ දිනවල</string>
+    <string name="daily_reminder_title">අද ඔබ යමක් වියදම් කළාද?</string>
+    <string name="daily_reminder_text">මතක ඇති විට දැන්ම එක් කරන්න.</string>
+    <string name="reminder_time">මතක් කිරීමේ වේලාව</string>
+
+    <!-- Backups and reports -->
+    <string name="backup_title">උපස්ථය</string>
+    <string name="export_backup">උපස්ථයක් සුරකින්න</string>
+    <string name="export_backup_text">යෙදුමේ ඇති සියල්ල අඩංගු ගොනුවක්</string>
+    <string name="import_backup">උපස්ථයක් විවෘත කරන්න</string>
+    <string name="import_backup_text">ඔබේ දත්ත සමඟ එකතු කරන්න, නැතහොත් ප්‍රතිස්ථාපනය කරන්න</string>
+    <string name="import_question">එකතු කිරීමෙන් අඩු දේ එක් වන අතර මෙම දුරකථනයේ ඇති සියල්ල පවතී. ප්‍රතිස්ථාපනයෙන් පළමුව මෙම දුරකථනයේ ඇති දේ මැකේ.</string>
+    <string name="import_merge">එකතු කරන්න</string>
+    <string name="import_replace">ප්‍රතිස්ථාපනය</string>
+    <!-- Numbers of transactions -->
+    <string name="import_merged">ගනුදෙනු %1$d ක් එක් කළා. %2$d ක් දැනටමත් තිබුණා.</string>
+    <string name="import_replaced">උපස්ථය ප්‍රතිසාධනය කළා: ගනුදෙනු %1$d</string>
+    <string name="import_failed">එම ගොනුව වලංගු උපස්ථයක් නොවේ. කිසිවක් වෙනස් කළේ නැත.</string>
+    <string name="export_done">ගොනුව සුරකින ලදී</string>
+    <string name="export_failed">ගොනුව සුරැකීමට නොහැකි විය</string>
+    <string name="no_file_picker">මෙම දුරකථනයේ ගොනු තේරීමට යෙදුමක් නැත</string>
+    <string name="reports">වාර්තා</string>
+    <string name="export_csv">පැතුරුම්පත (CSV)</string>
+    <string name="export_csv_text">Excel හෝ Google Sheets තුළ විවෘත වේ</string>
+    <string name="export_pdf">වාර්තාව (PDF)</string>
+    <string name="export_pdf_text">මුද්‍රණයට සූදානම් එකතු සහ ගනුදෙනු</string>
+    <string name="report_title">මූල්‍ය වාර්තාව</string>
+    <!-- %1$s is e.g. "This month", %2$s today's date -->
+    <string name="report_period">%1$s. සකස් කළේ %2$s.</string>
+    <string name="report_net">ආදායමෙන් වියදම් අඩු කළ විට</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_description">ඔබේ ශේෂය සහ වියදමක් එක් කිරීමට බොත්තමක්</string>
+</resources>

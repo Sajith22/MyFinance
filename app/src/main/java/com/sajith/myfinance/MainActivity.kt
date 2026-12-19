@@ -1,78 +1,82 @@
 package com.sajith.myfinance
 
 import android.Manifest
-import android.app.AlertDialog
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.widget.ProgressBar
-import android.widget.TextView
+import android.view.WindowManager
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
-import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.sajith.myfinance.adapters.TransactionAdapter
-import com.sajith.myfinance.models.TransactionType
-import com.sajith.myfinance.utils.PrefsManager
-import com.sajith.myfinance.utils.TransactionManager
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.floatingactionbutton.FloatingActionButton
-import java.util.Calendar
+import androidx.lifecycle.lifecycleScope
+import com.sajith.myfinance.ui.MyFinanceNavigation
+import com.sajith.myfinance.ui.MyFinanceTheme
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
+/** What the app was asked to do when it was opened from outside. */
+sealed interface LaunchRequest {
+    data object QuickAdd : LaunchRequest
+    /** Text shared from another app, such as a bank's SMS. */
+    data class SharedText(val text: String) : LaunchRequest
+}
+
+/** The app's only activity. Every screen is a Compose screen inside it. */
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var transactionManager: TransactionManager
-    private lateinit var prefsManager: PrefsManager
-    private lateinit var transactionAdapter: TransactionAdapter
+    /** Waits here until the user has unlocked the app and the screens are ready for it. */
+    private val launchRequest = MutableStateFlow<LaunchRequest?>(null)
 
-    // The budget alert last shown, so the same alert isn't repeated every time Home opens
-    private var lastBudgetAlert: String? = null
-
-    // Android 13+ needs the user's permission before the app can show budget alerts
+    // Android 13+ needs the user's permission before the app can show budget alerts and reminders
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        enableEdgeToEdge()
+        // After a rotation the request has already been dealt with
+        if (savedInstanceState == null) launchRequest.value = requestIn(intent)
 
-        // Setup toolbar with title
-        val toolbar = findViewById<Toolbar>(R.id.toolbar)
-        setSupportActionBar(toolbar)
-        supportActionBar?.title = "My Finance"
-
-        // Initialize managers
-        transactionManager = TransactionManager(this)
-        prefsManager = PrefsManager(this)
-
-        // Setup UI components
-        setupRecyclerView()
-        setupMenuOptions()
-        updateBalanceAndBudget()
-
-        // Setup FAB click listener
-        findViewById<FloatingActionButton>(R.id.buttonAddTransaction).setOnClickListener {
-            startActivity(Intent(this, AddTransactionActivity::class.java))
+        hideFromRecentAppsWhenLocked()
+        setContent {
+            MyFinanceTheme {
+                MyFinanceNavigation(launchRequest, onLaunchRequestHandled = { launchRequest.value = null })
+            }
         }
-
-        requestNotificationPermission()
+        if (savedInstanceState == null) requestNotificationPermission()
     }
 
-    override fun onResume() {
-        super.onResume()
-        // Other screens save changes to the file, so re-read it before showing data
-        transactionManager.reload()
-        findViewById<BottomNavigationView>(R.id.bottomNavigation)
-            .menu.findItem(R.id.navigation_home).isChecked = true
-        loadTransactions()
-        updateBalanceAndBudget()
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        requestIn(intent)?.let { launchRequest.value = it }
+    }
+
+    private fun requestIn(intent: Intent): LaunchRequest? {
+        val text = when (intent.action) {
+            ACTION_QUICK_ADD -> return LaunchRequest.QuickAdd
+            Intent.ACTION_SEND -> intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
+            // This action only exists from Android 6
+            "android.intent.action.PROCESS_TEXT" ->
+                intent.getCharSequenceExtra("android.intent.extra.PROCESS_TEXT")
+            else -> null
+        }
+        return text?.let { LaunchRequest.SharedText(it.toString()) }
+    }
+
+    /** With the app lock on, the recent apps list and screenshots mustn't show the user's data. */
+    private fun hideFromRecentAppsWhenLocked() {
+        val settings = (application as MyFinanceApp).settingsRepository.settings
+        lifecycleScope.launch {
+            settings.map { it.appLock }.distinctUntilChanged().collect { isOn ->
+                if (isOn) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
     }
 
     private fun requestNotificationPermission() {
@@ -84,155 +88,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupMenuOptions() {
-        // Setup bottom navigation
-        val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
-        bottomNavigation.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.navigation_home -> {
-                    // Already on home screen
-                    true
-                }
-                R.id.navigation_analysis -> {
-                    startActivity(Intent(this, CategoryAnalysisActivity::class.java))
-                    true
-                }
-                R.id.navigation_budget -> {
-                    startActivity(Intent(this, BudgetSetupActivity::class.java))
-                    true
-                }
-                R.id.navigation_settings -> {
-                    startActivity(Intent(this, SettingsActivity::class.java))
-                    true
-                }
-                else -> false
-            }
-        }
+    companion object {
+        /** Opens the quick-add sheet. Used by the widget. */
+        const val ACTION_QUICK_ADD = "com.sajith.myfinance.QUICK_ADD"
     }
-
-    private fun setupRecyclerView() {
-        val recyclerView = findViewById<RecyclerView>(R.id.recyclerViewTransactions)
-        recyclerView.layoutManager = LinearLayoutManager(this)
-
-        transactionAdapter = TransactionAdapter(
-            emptyList(),
-            // On item click
-            { transaction ->
-                // Just show details or do nothing
-            },
-            // On delete click
-            { transaction ->
-                showDeleteConfirmationDialog(transaction.id)
-            },
-            // On edit click
-            { transaction ->
-                // Open edit screen
-                val intent = Intent(this, AddTransactionActivity::class.java)
-                intent.putExtra("TRANSACTION_ID", transaction.id)
-                startActivity(intent)
-            }
-        )
-
-        recyclerView.adapter = transactionAdapter
-    }
-
-    private fun showDeleteConfirmationDialog(transactionId: Long) {
-        AlertDialog.Builder(this)
-            .setTitle("Delete Transaction")
-            .setMessage("Are you sure you want to delete this transaction?")
-            .setPositiveButton("Delete") { _, _ ->
-                transactionManager.deleteTransaction(transactionId)
-                loadTransactions()
-                updateBalanceAndBudget()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun loadTransactions() {
-        val transactions = transactionManager.getAllTransactions()
-        transactionAdapter.updateTransactions(transactions)
-    }
-
-    private fun updateBalanceAndBudget() {
-        val transactions = transactionManager.getAllTransactions()
-        val income = transactions
-            .filter { it.type == TransactionType.INCOME }
-            .sumOf { it.amount }
-        val expenses = transactions
-            .filter { it.type == TransactionType.EXPENSE }
-            .sumOf { it.amount }
-        val balance = income - expenses
-
-        findViewById<TextView>(R.id.textViewBalance).text =
-            "${prefsManager.getCurrency()}${balance.format(2)}"
-
-        // Update budget progress
-        val monthlyBudget = prefsManager.getMonthlyBudget()
-        val currentMonth = Calendar.getInstance().get(Calendar.MONTH)
-        val currentYear = Calendar.getInstance().get(Calendar.YEAR)
-
-        val currentMonthExpenses = transactions
-            .filter {
-                it.type == TransactionType.EXPENSE &&
-                        Calendar.getInstance().apply { timeInMillis = it.date }.get(Calendar.MONTH) == currentMonth &&
-                        Calendar.getInstance().apply { timeInMillis = it.date }.get(Calendar.YEAR) == currentYear
-            }
-            .sumOf { it.amount }
-
-        val progressBar = findViewById<ProgressBar>(R.id.progressBarBudget)
-        if (monthlyBudget > 0) {
-            val progress = (currentMonthExpenses / monthlyBudget * 100).toInt()
-            progressBar.progress = minOf(progress, 100)
-
-            findViewById<TextView>(R.id.textViewBudgetStatus).text =
-                "${prefsManager.getCurrency()}${currentMonthExpenses.format(2)} / ${prefsManager.getCurrency()}${monthlyBudget.format(2)}"
-
-            // Check if we need to show a budget alert
-            if (currentMonthExpenses >= monthlyBudget * 0.9 && currentMonthExpenses < monthlyBudget) {
-                showBudgetAlert("You're approaching your monthly budget limit!")
-            } else if (currentMonthExpenses >= monthlyBudget) {
-                showBudgetAlert("You've exceeded your monthly budget!")
-            } else {
-                lastBudgetAlert = null
-            }
-        } else {
-            progressBar.progress = 0
-            findViewById<TextView>(R.id.textViewBudgetStatus).text = "No budget set"
-            lastBudgetAlert = null
-        }
-    }
-
-    private fun showBudgetAlert(message: String) {
-        if (message == lastBudgetAlert) return
-        lastBudgetAlert = message
-
-        // Create and show notification
-        val channelId = "budget_alert_channel"
-        val notificationId = 1001
-
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId,
-                "Budget Alerts",
-                NotificationManager.IMPORTANCE_DEFAULT
-            )
-            notificationManager.createNotificationChannel(channel)
-        }
-
-        val notification = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(R.drawable.ic_launcher_foreground) // Replace with your own icon
-            .setContentTitle("Budget Alert")
-            .setContentText(message)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setAutoCancel(true)
-            .build()
-
-        notificationManager.notify(notificationId, notification)
-    }
-
-    // Helper function to format doubles to 2 decimal places
-    private fun Double.format(digits: Int) = String.format("%.${digits}f", this)
 }
