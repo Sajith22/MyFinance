@@ -10,11 +10,15 @@ Built as a second-year university project for a Mobile Application Development m
 
 ## Screenshots
 
-These are from v1.1.0. The unreleased version has a new design.
+The new design, which isn't in the released APK yet. It comes in light and dark.
 
-| Home | Add transaction | Analysis | Budget | Settings |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="screenshots/home.jpg" width="160" alt="Home screen with balance and monthly budget"> | <img src="screenshots/add.jpg" width="160" alt="Add transaction form"> | <img src="screenshots/analysis.jpg" width="160" alt="Spending by category"> | <img src="screenshots/budget.jpg" width="160" alt="Monthly budget and currency setup"> | <img src="screenshots/settings.jpg" width="160" alt="Settings with data export and import"> |
+| Home | Quick add | Analysis | Split costs |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/home.jpg" width="180" alt="Home screen with the balance, accounts, monthly budget and transactions"> | <img src="screenshots/quick-add.jpg" width="180" alt="Quick add: an amount and a category to tap"> | <img src="screenshots/analysis.jpg" width="180" alt="Six-month chart of income and expenses, and spending by category"> | <img src="screenshots/split.jpg" width="180" alt="Who owes whom, and the shared expenses"> |
+
+| Budgets | Saving goals | In Sinhala | Settings |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/budget.jpg" width="180" alt="Monthly budget and a budget for food"> | <img src="screenshots/goals.jpg" width="180" alt="Progress towards a laptop, and how much to save each month"> | <img src="screenshots/sinhala.jpg" width="180" alt="Split costs in Sinhala"> | <img src="screenshots/settings.jpg" width="180" alt="Language, theme, app lock, reminders, backup and reports"> |
 
 ## Features
 
