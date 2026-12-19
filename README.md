@@ -1,3 +1,5 @@
+<img src="screenshots/logo.png" width="96" alt="MyFinance logo: a wallet with a rising chart">
+
 # MyFinance
 
 [![Android CI](https://github.com/Sajith22/MyFinance/actions/workflows/android-ci.yml/badge.svg)](https://github.com/Sajith22/MyFinance/actions/workflows/android-ci.yml)
@@ -122,6 +124,7 @@ To run the tests:
 - New: quick add, search and filters, recurring transactions, category budgets, custom categories, accounts and transfers, saving goals, splitting costs, reports, app lock, and a home-screen widget.
 - New: Sinhala and Tamil, and a choice of light or dark theme.
 - New design, rebuilt with Jetpack Compose and Material 3, with a six-month chart on Analysis.
+- New logo and app icon, and a welcome page the first time you open the app.
 - Backups now hold everything in the app, and can be merged with your data instead of replacing it.
 - Transactions are now stored in a Room database. On first launch, existing data moves over from the old JSON file automatically, and the old file is kept as `transactions.json.migrated`.
 - Importing a backup is all-or-nothing: if the file has an unreadable entry, nothing changes.

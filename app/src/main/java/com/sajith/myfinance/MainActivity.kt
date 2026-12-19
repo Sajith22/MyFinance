@@ -10,8 +10,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.sajith.myfinance.data.change
 import com.sajith.myfinance.ui.MyFinanceNavigation
 import com.sajith.myfinance.ui.MyFinanceTheme
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,12 +46,25 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) launchRequest.value = requestIn(intent)
 
         hideFromRecentAppsWhenLocked()
+        val settingsRepository = (application as MyFinanceApp).settingsRepository
         setContent {
+            val settings by settingsRepository.settings.collectAsStateWithLifecycle()
             MyFinanceTheme {
-                MyFinanceNavigation(launchRequest, onLaunchRequestHandled = { launchRequest.value = null })
+                MyFinanceNavigation(
+                    launchRequest,
+                    onLaunchRequestHandled = { launchRequest.value = null },
+                    welcomeSeen = settings.welcomeSeen,
+                    onWelcomeDone = {
+                        settingsRepository.change { it.copy(welcomeSeen = true) }
+                        requestNotificationPermission()
+                    }
+                )
             }
         }
-        if (savedInstanceState == null) requestNotificationPermission()
+        // On the first start, the welcome page comes before the question
+        if (savedInstanceState == null && settingsRepository.settings.value.welcomeSeen) {
+            requestNotificationPermission()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

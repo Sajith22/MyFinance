@@ -3,6 +3,10 @@
     <color name="brand">#0277BD</color>
     <color name="window_background">#F6F9FC</color>
 
+    <!-- Behind the logo: the same in light and dark -->
+    <color name="logo_start">#0396E0</color>
+    <color name="logo_end">#014F86</color>
+
     <!-- Home-screen widget -->
     <color name="widget_background">#FFFFFF</color>
     <color name="widget_text">#171C20</color>

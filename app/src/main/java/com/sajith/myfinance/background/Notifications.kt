@@ -92,7 +92,7 @@ class Notifications(context: Context) {
         manager.notify(
             tag, 0,
             NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(R.drawable.ic_app_logo)
+                .setSmallIcon(R.drawable.ic_wallet)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
