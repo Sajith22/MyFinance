@@ -16,6 +16,7 @@ import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.models.TransactionType
 import com.sajith.myfinance.ui.AddTransactionViewModel
 import com.sajith.myfinance.ui.collectWhileStarted
+import com.sajith.myfinance.ui.fitSystemBars
 import com.google.android.material.textfield.TextInputEditText
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -29,6 +30,7 @@ class AddTransactionActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_transaction)
+        fitSystemBars(hasBottomMenu = false)
 
         // Enable up navigation
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

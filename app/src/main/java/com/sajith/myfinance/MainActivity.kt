@@ -26,6 +26,7 @@ import com.sajith.myfinance.ui.HomeUiState
 import com.sajith.myfinance.ui.HomeViewModel
 import com.sajith.myfinance.ui.QuickAddViewModel
 import com.sajith.myfinance.ui.collectWhileStarted
+import com.sajith.myfinance.ui.fitSystemBars
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
@@ -44,6 +45,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        fitSystemBars(hasBottomMenu = true)
 
         // Setup toolbar with title
         val toolbar = findViewById<Toolbar>(R.id.toolbar)

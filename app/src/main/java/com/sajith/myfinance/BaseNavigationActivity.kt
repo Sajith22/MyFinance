@@ -3,6 +3,7 @@ package com.sajith.myfinance
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.sajith.myfinance.ui.fitSystemBars
 
 /**
  * Base class for the Analysis, Budget and Settings screens.
@@ -17,6 +18,7 @@ abstract class BaseNavigationActivity : AppCompatActivity() {
     // doesn't exist on older versions; it still works everywhere.
     @Suppress("DEPRECATION")
     protected fun setupBottomNavigation(navigationViewId: Int, selectedItemId: Int) {
+        fitSystemBars(hasBottomMenu = true)
         bottomNavigationView = findViewById(navigationViewId)
         bottomNavigationView?.selectedItemId = selectedItemId
 
