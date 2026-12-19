@@ -6,4 +6,15 @@
     <string name="budget">Budget</string>
     <string name="home">Home</string>
     <string name="settings">Settings</string>
+
+    <!-- Quick add -->
+    <string name="quick_add_title">Quick expense</string>
+    <string name="quick_add_amount">Amount</string>
+    <string name="quick_add_pick_category">Tap a category to save</string>
+    <string name="quick_add_more_details">Income or more details</string>
+    <string name="quick_add_invalid_amount">Enter an amount above zero</string>
+    <!-- %1$s is the category, %2$s the amount with its currency -->
+    <string name="quick_add_added">Added %1$s: %2$s</string>
+    <string name="quick_add_failed">Couldn\'t save the expense</string>
+    <string name="undo">Undo</string>
 </resources>

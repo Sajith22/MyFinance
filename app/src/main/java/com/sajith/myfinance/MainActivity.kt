@@ -24,14 +24,17 @@ import com.sajith.myfinance.domain.BudgetAlert
 import com.sajith.myfinance.ui.AddTransactionViewModel
 import com.sajith.myfinance.ui.HomeUiState
 import com.sajith.myfinance.ui.HomeViewModel
+import com.sajith.myfinance.ui.QuickAddViewModel
 import com.sajith.myfinance.ui.collectWhileStarted
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.filterNotNull
 
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: HomeViewModel by viewModels { HomeViewModel.Factory }
+    private val quickAddViewModel: QuickAddViewModel by viewModels { QuickAddViewModel.Factory }
     private lateinit var transactionAdapter: TransactionAdapter
 
     // Android 13+ needs the user's permission before the app can show budget alerts
@@ -53,11 +56,12 @@ class MainActivity : AppCompatActivity() {
 
         // Setup FAB click listener
         findViewById<FloatingActionButton>(R.id.buttonAddTransaction).setOnClickListener {
-            startActivity(Intent(this, AddTransactionActivity::class.java))
+            openQuickAdd()
         }
 
         collectWhileStarted(viewModel.uiState.filterNotNull()) { render(it) }
         collectWhileStarted(viewModel.budgetAlerts) { showBudgetAlert(it) }
+        collectWhileStarted(quickAddViewModel.events) { showQuickAddResult(it) }
 
         requestNotificationPermission()
     }
@@ -132,6 +136,33 @@ class MainActivity : AppCompatActivity() {
         )
 
         recyclerView.adapter = transactionAdapter
+    }
+
+    private fun openQuickAdd() {
+        // A quick double tap on the button must not open two sheets
+        if (supportFragmentManager.isStateSaved ||
+            supportFragmentManager.findFragmentByTag(QuickAddSheet.TAG) != null
+        ) return
+        QuickAddSheet().showNow(supportFragmentManager, QuickAddSheet.TAG)
+    }
+
+    private fun showQuickAddResult(event: QuickAddViewModel.Event) {
+        val addButton = findViewById<FloatingActionButton>(R.id.buttonAddTransaction)
+        val snackbar = when (event) {
+            is QuickAddViewModel.Event.Added -> {
+                val transaction = event.transaction
+                val currency = viewModel.uiState.value?.currency.orEmpty()
+                val amount = "$currency${transaction.amount.format(2)}"
+                Snackbar.make(
+                    addButton,
+                    getString(R.string.quick_add_added, transaction.category, amount),
+                    Snackbar.LENGTH_LONG
+                ).setAction(R.string.undo) { quickAddViewModel.undo(transaction) }
+            }
+            QuickAddViewModel.Event.Failed ->
+                Snackbar.make(addButton, R.string.quick_add_failed, Snackbar.LENGTH_LONG)
+        }
+        snackbar.setAnchorView(addButton).show()
     }
 
     private fun showDeleteConfirmationDialog(transactionId: Long) {

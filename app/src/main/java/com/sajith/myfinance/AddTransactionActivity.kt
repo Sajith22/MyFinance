@@ -11,6 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.sajith.myfinance.domain.Categories
 import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.models.TransactionType
 import com.sajith.myfinance.ui.AddTransactionViewModel
@@ -25,14 +26,6 @@ class AddTransactionActivity : AppCompatActivity() {
 
     private val viewModel: AddTransactionViewModel by viewModels { AddTransactionViewModel.Factory }
 
-    // Category lists
-    private val incomeCategories = listOf(
-        "Salary", "Freelance", "Investments", "Gift", "Other"
-    )
-    private val expenseCategories = listOf(
-        "Food", "Transport", "Bills", "Entertainment", "Shopping", "Health", "Education", "Other"
-    )
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_transaction)
@@ -45,6 +38,10 @@ class AddTransactionActivity : AppCompatActivity() {
 
         if (viewModel.isEditing) {
             findViewById<TextView>(R.id.textViewTitle).text = "Edit Transaction"
+        } else if (savedInstanceState == null) {
+            // Carry over an amount already typed in the quick-add sheet
+            findViewById<TextInputEditText>(R.id.editTextAmount)
+                .setText(intent.getStringExtra(EXTRA_AMOUNT))
         }
 
         // Set up date button
@@ -91,9 +88,9 @@ class AddTransactionActivity : AppCompatActivity() {
     private fun setupCategoryDropdown() {
         val dropdown = findViewById<AutoCompleteTextView>(R.id.dropdownCategory)
         val categories = if (findViewById<RadioButton>(R.id.radioButtonIncome).isChecked) {
-            incomeCategories
+            Categories.INCOME
         } else {
-            expenseCategories
+            Categories.EXPENSE
         }
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, categories)
@@ -102,7 +99,7 @@ class AddTransactionActivity : AppCompatActivity() {
 
     private fun updateCategoryDropdown(isIncome: Boolean) {
         val dropdown = findViewById<AutoCompleteTextView>(R.id.dropdownCategory)
-        val categories = if (isIncome) incomeCategories else expenseCategories
+        val categories = if (isIncome) Categories.INCOME else Categories.EXPENSE
         val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, categories)
         dropdown.setAdapter(adapter)
         dropdown.setText("", false)
@@ -148,5 +145,10 @@ class AddTransactionActivity : AppCompatActivity() {
             return true
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    companion object {
+        /** Intent extra (text): an amount to start a new transaction with. */
+        const val EXTRA_AMOUNT = "AMOUNT"
     }
 }
