@@ -98,7 +98,7 @@ fun MoreScreen(onOpen: (route: String) -> Unit) {
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 24.dp)
         ) {
-            ToolRow(R.drawable.ic_app_logo, stringResource(R.string.accounts)) { onOpen(Routes.ACCOUNTS) }
+            ToolRow(R.drawable.ic_wallet, stringResource(R.string.accounts)) { onOpen(Routes.ACCOUNTS) }
             ToolRow(R.drawable.ic_goal, stringResource(R.string.goals)) { onOpen(Routes.GOALS) }
             ToolRow(R.drawable.ic_repeat, stringResource(R.string.recurring_title)) { onOpen(Routes.RECURRING) }
             ToolRow(R.drawable.ic_category, stringResource(R.string.categories)) { onOpen(Routes.CATEGORIES) }

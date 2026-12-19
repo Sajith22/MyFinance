@@ -24,6 +24,16 @@
     <!-- %1$s is the part, %2$s the whole, e.g. "LKR 200.00 of LKR 500.00" -->
     <string name="amount_of">%2$s இல் %1$s</string>
 
+    <!-- Welcome page, shown once -->
+    <string name="welcome_tagline">உங்கள் பணம் எங்கே போகிறது என்பதை அறியுங்கள்</string>
+    <string name="welcome_add_title">நொடிகளில் செலவுகளைச் சேருங்கள்</string>
+    <string name="welcome_add_text">தொகையை உள்ளிட்டு ஒரு வகையைத் தட்டவும்.</string>
+    <string name="welcome_split_title">அறைத்தோழர்களுடன் செலவுகளைப் பகிருங்கள்</string>
+    <string name="welcome_split_text">யார் யாருக்குக் கடன் என்பதைச் செயலி கணக்கிடும்.</string>
+    <string name="welcome_account_title">பதிவு செய்யத் தேவையில்லை</string>
+    <string name="welcome_account_text">இணையம் இல்லாமலும் இயங்கும்.</string>
+    <string name="welcome_start">தொடங்குங்கள்</string>
+
     <!-- Home -->
     <string name="current_balance">தற்போதைய இருப்பு</string>
     <string name="monthly_budget">மாதாந்திர பட்ஜெட்</string>

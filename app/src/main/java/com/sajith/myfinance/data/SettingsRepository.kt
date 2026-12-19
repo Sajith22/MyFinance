@@ -19,7 +19,9 @@ data class AppSettings(
     /** When the daily check for reminders runs, in minutes after midnight. */
     val reminderMinutes: Int = DEFAULT_REMINDER_MINUTES,
     /** The chosen language, such as "si", or empty to follow the phone. Used before Android 13. */
-    val language: String = ""
+    val language: String = "",
+    /** The welcome page has been shown. */
+    val welcomeSeen: Boolean = false
 ) {
     companion object {
         val SUPPORTED_CURRENCIES = listOf("USD", "EUR", "GBP", "JPY", "CAD", "AUD", "INR", "LKR")
@@ -49,7 +51,8 @@ class SharedPrefsSettingsRepository(context: Context) : SettingsRepository {
             appLock = prefs.getBoolean(KEY_APP_LOCK, false),
             dailyReminder = prefs.getBoolean(KEY_DAILY_REMINDER, false),
             reminderMinutes = prefs.getInt(KEY_REMINDER_MINUTES, AppSettings.DEFAULT_REMINDER_MINUTES),
-            language = prefs.getString(KEY_LANGUAGE, null).orEmpty()
+            language = prefs.getString(KEY_LANGUAGE, null).orEmpty(),
+            welcomeSeen = prefs.getBoolean(KEY_WELCOME_SEEN, false)
         )
     )
     override val settings: StateFlow<AppSettings> = _settings.asStateFlow()
@@ -63,6 +66,7 @@ class SharedPrefsSettingsRepository(context: Context) : SettingsRepository {
             .putBoolean(KEY_DAILY_REMINDER, newSettings.dailyReminder)
             .putInt(KEY_REMINDER_MINUTES, newSettings.reminderMinutes)
             .putString(KEY_LANGUAGE, newSettings.language)
+            .putBoolean(KEY_WELCOME_SEEN, newSettings.welcomeSeen)
             .apply()
         _settings.value = newSettings
     }
@@ -76,5 +80,6 @@ class SharedPrefsSettingsRepository(context: Context) : SettingsRepository {
         const val KEY_DAILY_REMINDER = "daily_reminder"
         const val KEY_REMINDER_MINUTES = "reminder_minutes"
         const val KEY_LANGUAGE = "language"
+        const val KEY_WELCOME_SEEN = "welcome_seen"
     }
 }

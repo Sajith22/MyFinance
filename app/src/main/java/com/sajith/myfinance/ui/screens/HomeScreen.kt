@@ -126,7 +126,7 @@ fun HomeScreen(
             if (current.transactions.isEmpty()) {
                 item("empty") {
                     EmptyState(
-                        R.drawable.ic_app_logo,
+                        R.drawable.ic_wallet,
                         stringResource(R.string.no_transactions_title),
                         stringResource(R.string.no_transactions_text),
                         actionLabel = stringResource(R.string.add_first_expense),

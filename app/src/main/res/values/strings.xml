@@ -25,6 +25,16 @@
     <!-- %1$s is the part, %2$s the whole, e.g. "LKR 200.00 of LKR 500.00" -->
     <string name="amount_of">%1$s of %2$s</string>
 
+    <!-- Welcome page, shown once -->
+    <string name="welcome_tagline">Know where your money goes</string>
+    <string name="welcome_add_title">Add expenses in seconds</string>
+    <string name="welcome_add_text">Type an amount and tap a category.</string>
+    <string name="welcome_split_title">Share costs with roommates</string>
+    <string name="welcome_split_text">The app works out who owes whom.</string>
+    <string name="welcome_account_title">No account needed</string>
+    <string name="welcome_account_text">No sign-up, and it works offline.</string>
+    <string name="welcome_start">Get started</string>
+
     <!-- Home -->
     <string name="current_balance">Current balance</string>
     <string name="monthly_budget">Monthly budget</string>

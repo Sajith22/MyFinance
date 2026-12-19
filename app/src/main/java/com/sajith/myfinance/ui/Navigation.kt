@@ -63,6 +63,7 @@ import com.sajith.myfinance.ui.screens.RecurringScreen
 import com.sajith.myfinance.ui.screens.SearchScreen
 import com.sajith.myfinance.ui.screens.SplitAddScreen
 import com.sajith.myfinance.ui.screens.SplitScreen
+import com.sajith.myfinance.ui.screens.WelcomeScreen
 import kotlinx.coroutines.flow.StateFlow
 
 object Routes {
@@ -99,9 +100,14 @@ private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRe
     MORE(Routes.MORE, R.string.more, R.drawable.ic_more)
 }
 
-/** The whole app: the lock, or the current screen with the bottom menu. */
+/** The whole app: the lock, the welcome page, or the current screen with the bottom menu. */
 @Composable
-fun MyFinanceNavigation(launchRequest: StateFlow<LaunchRequest?>, onLaunchRequestHandled: () -> Unit) {
+fun MyFinanceNavigation(
+    launchRequest: StateFlow<LaunchRequest?>,
+    onLaunchRequestHandled: () -> Unit,
+    welcomeSeen: Boolean,
+    onWelcomeDone: () -> Unit
+) {
     val context = LocalContext.current
     val appLock = remember { (context.applicationContext as MyFinanceApp).appLock }
     val isLocked by appLock.isLocked.collectAsStateWithLifecycle()
@@ -115,6 +121,8 @@ fun MyFinanceNavigation(launchRequest: StateFlow<LaunchRequest?>, onLaunchReques
     val screens = rememberSaveableStateHolder()
     if (isLocked) {
         LockScreen(onUnlocked = appLock::unlock)
+    } else if (!welcomeSeen) {
+        WelcomeScreen(onStart = onWelcomeDone)
     } else {
         screens.SaveableStateProvider("screens") {
             CompositionLocalProvider(LocalMessages provides messages) {
