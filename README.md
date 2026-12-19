@@ -10,7 +10,7 @@ Built as a second-year university project for a Mobile Application Development m
 
 ## Screenshots
 
-The new design, which isn't in the released APK yet. It comes in light and dark.
+The app comes in light and dark.
 
 | Home | Quick add | Analysis | Split costs |
 |:---:|:---:|:---:|:---:|
@@ -21,8 +21,6 @@ The new design, which isn't in the released APK yet. It comes in light and dark.
 | <img src="screenshots/budget.jpg" width="180" alt="Monthly budget and a budget for food"> | <img src="screenshots/goals.jpg" width="180" alt="Progress towards a laptop, and how much to save each month"> | <img src="screenshots/sinhala.jpg" width="180" alt="Split costs in Sinhala"> | <img src="screenshots/settings.jpg" width="180" alt="Language, theme, app lock, reminders, backup and reports"> |
 
 ## Features
-
-These are in the current code. The released APK (v1.1.0) has fewer; see the [changelog](#changelog).
 
 **Every day**
 - **Quick add.** Type an amount and tap a category to save an expense. The categories you use most come first.
@@ -53,7 +51,8 @@ These are in the current code. The released APK (v1.1.0) has fewer; see the [cha
 
 1. On your Android phone (Android 5.0 or newer), open the [latest release](https://github.com/Sajith22/MyFinance/releases/latest) and download the `.apk` file under **Assets**.
 2. Open the downloaded file. Android will ask you to allow installing apps from this source; allow it.
-3. If you installed v1.0.0, uninstall it first. From v1.1.0 the app has a new package name, so the two would appear side by side.
+3. Updating from v1.1.0? Install over it and your data stays. Export a backup first, to be safe.
+4. If you installed v1.0.0, uninstall it first. From v1.1.0 the app has a new package name, so the two would appear side by side.
 
 The app isn't on the Google Play Store, so Android shows a warning for apps installed this way. That's expected.
 
@@ -114,12 +113,12 @@ To run the tests:
 - Data is stored only on the device. Uninstalling the app deletes it, so export a backup first.
 - Bank messages have to be shared with the app one at a time. Reading them automatically needs SMS access, which Google Play allows only for a few kinds of app.
 - Shared costs are kept on your phone only; roommates don't see them unless you send the summary.
-- Backups made by the unreleased version can't be opened in v1.1.0. Older backups still open in the new one.
+- Backups made by v2.0.0 can't be opened in v1.1.0. Older backups still open in v2.0.0.
 - The Sinhala and Tamil translations haven't been checked by native speakers yet.
 
 ## Changelog
 
-**Unreleased**
+**v2.0.0**
 - New: quick add, search and filters, recurring transactions, category budgets, custom categories, accounts and transfers, saving goals, splitting costs, reports, app lock, and a home-screen widget.
 - New: Sinhala and Tamil, and a choice of light or dark theme.
 - New design, rebuilt with Jetpack Compose and Material 3, with a six-month chart on Analysis.
