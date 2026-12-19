@@ -17,4 +17,31 @@
     <string name="quick_add_added">Added %1$s: %2$s</string>
     <string name="quick_add_failed">Couldn\'t save the expense</string>
     <string name="undo">Undo</string>
+
+    <!-- Search and filters -->
+    <string name="search_title">Search transactions</string>
+    <string name="search_hint">Title or category</string>
+    <string name="search_no_results">No transactions match. Try fewer filters.</string>
+    <plurals name="search_count">
+        <item quantity="one">%d transaction</item>
+        <item quantity="other">%d transactions</item>
+    </plurals>
+    <!-- %1$s is e.g. "3 transactions", the others are amounts with their currency -->
+    <string name="search_summary">%1$s. Spent %2$s, received %3$s</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_category">Category</string>
+    <string name="filter_date">Date</string>
+    <string name="filter_amount">Amount</string>
+    <string name="filter_any">Any</string>
+    <string name="filter_clear">Clear all</string>
+    <string name="filter_custom_dates">Choose dates</string>
+    <string name="income">Income</string>
+    <string name="expenses">Expenses</string>
+    <string name="apply">Apply</string>
+    <string name="range">%1$s – %2$s</string>
+    <string name="amount_min">From</string>
+    <string name="amount_max">To</string>
+    <string name="amount_at_least">%1$s or more</string>
+    <string name="amount_at_most">Up to %1$s</string>
+    <string name="amount_range_invalid">Enter a To amount that isn\'t below From</string>
 </resources>

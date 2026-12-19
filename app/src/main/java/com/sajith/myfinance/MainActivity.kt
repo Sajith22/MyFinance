@@ -1,7 +1,6 @@
 package com.sajith.myfinance
 
 import android.Manifest
-import android.app.AlertDialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -9,6 +8,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,6 +27,7 @@ import com.sajith.myfinance.ui.HomeUiState
 import com.sajith.myfinance.ui.HomeViewModel
 import com.sajith.myfinance.ui.QuickAddViewModel
 import com.sajith.myfinance.ui.collectWhileStarted
+import com.sajith.myfinance.ui.confirmDeleteTransaction
 import com.sajith.myfinance.ui.fitSystemBars
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -80,6 +82,19 @@ class MainActivity : AppCompatActivity() {
             .menu.findItem(R.id.navigation_home).isChecked = true
     }
 
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.home_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.menu_search) {
+            startActivity(Intent(this, SearchActivity::class.java))
+            return true
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -127,7 +142,8 @@ class MainActivity : AppCompatActivity() {
             },
             // On delete click
             { transaction ->
-                showDeleteConfirmationDialog(transaction.id)
+                // The list and balance refresh by themselves once the row is gone
+                confirmDeleteTransaction { viewModel.deleteTransaction(transaction.id) }
             },
             // On edit click
             { transaction ->
@@ -165,18 +181,6 @@ class MainActivity : AppCompatActivity() {
                 Snackbar.make(addButton, R.string.quick_add_failed, Snackbar.LENGTH_LONG)
         }
         snackbar.setAnchorView(addButton).show()
-    }
-
-    private fun showDeleteConfirmationDialog(transactionId: Long) {
-        AlertDialog.Builder(this)
-            .setTitle("Delete Transaction")
-            .setMessage("Are you sure you want to delete this transaction?")
-            .setPositiveButton("Delete") { _, _ ->
-                // The list and balance refresh by themselves once the row is gone
-                viewModel.deleteTransaction(transactionId)
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
     }
 
     private fun render(state: HomeUiState) {
