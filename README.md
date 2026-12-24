@@ -47,14 +47,20 @@ The app comes in light and dark.
 - **Home-screen widget** with your balance and a quick-add button.
 - **Backup.** Save everything to a file. When you open it again, merge it with your data or replace your data.
 - **Reports** as a spreadsheet (CSV) or PDF.
+- **Update check.** Tells you when there's a newer version. You can turn it off.
 - **8 currencies:** USD, EUR, GBP, JPY, CAD, AUD, INR and LKR.
 
 ## Install
 
 1. On your Android phone (Android 5.0 or newer), open the [latest release](https://github.com/Sajith22/MyFinance/releases/latest) and download the `.apk` file under **Assets**.
 2. Open the downloaded file. Android will ask you to allow installing apps from this source; allow it.
-3. Updating from v1.1.0? Install over it and your data stays. Export a backup first, to be safe.
-4. If you installed v1.0.0, uninstall it first. From v1.1.0 the app has a new package name, so the two would appear side by side.
+3. From v2.1.0, the app tells you when there's a newer version. Install it over the old one and your data stays.
+
+**Updating from v2.0.0 or older:** v2.1.0 is signed with a new key, so Android won't install it over an older version. This is needed only once:
+
+1. In the old app, save a backup file. In v2.0.0 it's under **More → Save a backup**.
+2. Uninstall the old app. This deletes its data, so check that you have the backup file first.
+3. Install the new version, then choose **More → Open a backup** and pick the file.
 
 The app isn't on the Google Play Store, so Android shows a warning for apps installed this way. That's expected.
 
@@ -110,6 +116,28 @@ To run the tests:
 ./gradlew connectedDebugAndroidTest  # instrumented tests, needs a phone or emulator
 ```
 
+## Making a release
+
+Releases are signed, and Android only installs an update that's signed with the same key as the app it replaces.
+
+Once, on the PC that makes the releases, create the key:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\create-release-key.ps1
+```
+
+Keep a copy of the key file and its password somewhere safe. If they're lost, the app can't be updated any more. Neither belongs in git.
+
+For each release:
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, and add the changes to the changelog.
+2. Run `./gradlew assembleRelease`. The signed APK is `app/build/outputs/apk/release/app-release.apk`. If it's called `app-release-unsigned.apk`, the key wasn't found.
+3. Publish a GitHub release with the APK attached. Its tag must be `v` and the version name, such as `v2.1.0`: the app reads the newest version from the tag. Don't mark it as a pre-release, or the app won't see it.
+
+## Privacy
+
+Everything you enter stays on your phone. The app uses the internet for one thing: once a day, when it's opened, it asks GitHub for the number of the newest version. Like any website, GitHub sees the phone's IP address, but nothing from the app is sent. To stop this, turn off **More → Tell me about new versions**.
+
 ## Known limitations
 
 - Data is stored only on the device. Uninstalling the app deletes it, so export a backup first.
@@ -119,6 +147,10 @@ To run the tests:
 - The Sinhala and Tamil translations haven't been checked by native speakers yet.
 
 ## Changelog
+
+**v2.1.0**
+- New: the app tells you when there's a newer version, and you can check for one under More. This needs internet access, which the app didn't use before.
+- Signed with a new release key. To update from an older version, save a backup and reinstall (see [Install](#install)).
 
 **v2.0.0**
 - New: quick add, search and filters, recurring transactions, category budgets, custom categories, accounts and transfers, saving goals, splitting costs, reports, app lock, and a home-screen widget.

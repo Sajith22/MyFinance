@@ -298,6 +298,22 @@
     <string name="report_period">%1$s. Made on %2$s.</string>
     <string name="report_net">Income minus expenses</string>
 
+    <!-- New versions of the app -->
+    <string name="updates">App updates</string>
+    <string name="update_title">Update available</string>
+    <string name="update_text">Version %1$s of My Finance is ready to download.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Not now</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_current">You have version %1$s</string>
+    <string name="update_download_version">Download version %1$s</string>
+    <string name="update_none">You have the newest version</string>
+    <string name="update_check_failed">Couldn\'t check for updates. Try again when you\'re online.</string>
+    <string name="update_auto">Tell me about new versions</string>
+    <string name="update_auto_text">Asks GitHub once a day. Nothing you enter in the app is sent.</string>
+    <string name="no_browser">This phone has no web browser</string>
+
     <!-- Home-screen widget -->
     <string name="widget_description">Your balance, and a button to add an expense</string>
 </resources>

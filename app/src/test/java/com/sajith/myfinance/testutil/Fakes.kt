@@ -10,6 +10,8 @@ import com.sajith.myfinance.data.SettingsRepository
 import com.sajith.myfinance.data.SplitDao
 import com.sajith.myfinance.data.TransactionDao
 import com.sajith.myfinance.data.TransactionRepository
+import com.sajith.myfinance.data.UpdateInfo
+import com.sajith.myfinance.data.UpdateStore
 import com.sajith.myfinance.models.Account
 import com.sajith.myfinance.models.CategoryBudget
 import com.sajith.myfinance.models.CustomCategory
@@ -183,6 +185,14 @@ class FakeSettingsRepository(initial: AppSettings = AppSettings("LKR", 0.0)) : S
     override val settings: StateFlow<AppSettings> = state
     override fun update(newSettings: AppSettings) {
         state.value = newSettings
+    }
+}
+
+class FakeUpdateStore : UpdateStore {
+    private var info = UpdateInfo()
+    override fun load() = info
+    override fun save(info: UpdateInfo) {
+        this.info = info
     }
 }
 

@@ -297,6 +297,22 @@
     <string name="report_period">%1$s. සකස් කළේ %2$s.</string>
     <string name="report_net">ආදායමෙන් වියදම් අඩු කළ විට</string>
 
+    <!-- New versions of the app -->
+    <string name="updates">යෙදුම් යාවත්කාලීන</string>
+    <string name="update_title">යාවත්කාලීනයක් තිබේ</string>
+    <string name="update_text">My Finance හි %1$s අනුවාදය බාගැනීමට සූදානම්.</string>
+    <string name="update_download">බාගන්න</string>
+    <string name="update_later">දැන් නොවේ</string>
+    <string name="update_check">යාවත්කාලීන සොයන්න</string>
+    <string name="update_checking">සොයමින්…</string>
+    <string name="update_current">ඔබ සතුව ඇත්තේ %1$s අනුවාදයයි</string>
+    <string name="update_download_version">%1$s අනුවාදය බාගන්න</string>
+    <string name="update_none">ඔබ සතුව ඇත්තේ නවතම අනුවාදයයි</string>
+    <string name="update_check_failed">යාවත්කාලීන සෙවීමට නොහැකි විය. අන්තර්ජාලයට සම්බන්ධ වී නැවත උත්සාහ කරන්න.</string>
+    <string name="update_auto">නව අනුවාද ගැන මට දන්වන්න</string>
+    <string name="update_auto_text">දිනකට වරක් GitHub වෙතින් විමසයි. ඔබ යෙදුමට ඇතුළත් කරන කිසිවක් යවන්නේ නැත.</string>
+    <string name="no_browser">මෙම දුරකථනයේ වෙබ් බ්‍රව්සරයක් නැත</string>
+
     <!-- Home-screen widget -->
     <string name="widget_description">ඔබේ ශේෂය සහ වියදමක් එක් කිරීමට බොත්තමක්</string>
 </resources>

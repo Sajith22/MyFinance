@@ -9,3 +9,7 @@
 .cxx
 local.properties
 /PLAN.md
+# The key that signs releases, and its password
+keystore.properties
+*.jks
+*.keystore

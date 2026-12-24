@@ -297,6 +297,22 @@
     <string name="report_period">%1$s. உருவாக்கப்பட்டது %2$s.</string>
     <string name="report_net">வருமானம் கழித்தல் செலவுகள்</string>
 
+    <!-- New versions of the app -->
+    <string name="updates">செயலிப் புதுப்பிப்புகள்</string>
+    <string name="update_title">புதுப்பிப்பு உள்ளது</string>
+    <string name="update_text">My Finance இன் %1$s பதிப்பு பதிவிறக்கத் தயாராக உள்ளது.</string>
+    <string name="update_download">பதிவிறக்கு</string>
+    <string name="update_later">இப்போது வேண்டாம்</string>
+    <string name="update_check">புதுப்பிப்புகளைத் தேடு</string>
+    <string name="update_checking">தேடுகிறது…</string>
+    <string name="update_current">உங்களிடம் உள்ளது %1$s பதிப்பு</string>
+    <string name="update_download_version">%1$s பதிப்பைப் பதிவிறக்கு</string>
+    <string name="update_none">உங்களிடம் சமீபத்திய பதிப்பு உள்ளது</string>
+    <string name="update_check_failed">புதுப்பிப்புகளைத் தேட முடியவில்லை. இணையத்தில் இணைந்து மீண்டும் முயலவும்.</string>
+    <string name="update_auto">புதிய பதிப்புகள் பற்றி எனக்குத் தெரிவி</string>
+    <string name="update_auto_text">நாளுக்கு ஒருமுறை GitHub இடம் கேட்கும். நீங்கள் செயலியில் உள்ளிடும் எதுவும் அனுப்பப்படாது.</string>
+    <string name="no_browser">இந்தத் தொலைபேசியில் இணைய உலாவி இல்லை</string>
+
     <!-- Home-screen widget -->
     <string name="widget_description">உங்கள் இருப்பும் செலவைச் சேர்க்கும் பொத்தானும்</string>
 </resources>
