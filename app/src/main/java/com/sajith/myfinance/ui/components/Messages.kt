@@ -1,6 +1,9 @@
 package com.sajith.myfinance.ui.components
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -14,6 +17,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.sajith.myfinance.MyFinanceApp
 import com.sajith.myfinance.R
+import com.sajith.myfinance.data.GitHubReleases
 import com.sajith.myfinance.models.Transaction
 import com.sajith.myfinance.ui.UiMessage
 import kotlinx.coroutines.CoroutineScope
@@ -45,6 +49,13 @@ class Messages(
             repository.restore(transaction)
         }
     }
+}
+
+/** Opens the page of the newest release, where the user can download it. */
+fun openDownloadPage(context: Context, messages: Messages) = try {
+    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GitHubReleases.LATEST_URL)))
+} catch (e: ActivityNotFoundException) {
+    messages.show(UiMessage(R.string.no_browser))
 }
 
 val LocalMessages = staticCompositionLocalOf<Messages> { error("No Messages provided") }

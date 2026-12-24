@@ -12,12 +12,15 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.sajith.myfinance.background.DailyCheckWorker
 import com.sajith.myfinance.data.AppDatabase
 import com.sajith.myfinance.data.BackupRepository
+import com.sajith.myfinance.data.GitHubReleases
 import com.sajith.myfinance.data.LegacyJsonMigration
 import com.sajith.myfinance.data.RecurringRepository
 import com.sajith.myfinance.data.SettingsRepository
 import com.sajith.myfinance.data.SharedPrefsSettingsRepository
+import com.sajith.myfinance.data.SharedPrefsUpdateStore
 import com.sajith.myfinance.data.ThemeChoice
 import com.sajith.myfinance.data.TransactionRepository
+import com.sajith.myfinance.data.UpdateRepository
 import com.sajith.myfinance.lock.AppLock
 import com.sajith.myfinance.widget.BalanceWidget
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +51,10 @@ class MyFinanceApp : Application() {
         BackupRepository(database.backupDao(), transactionRepository, settingsRepository)
     }
 
+    val updateRepository by lazy {
+        UpdateRepository(SharedPrefsUpdateStore(this), BuildConfig.VERSION_NAME, GitHubReleases::latestVersion)
+    }
+
     val appLock by lazy { AppLock(settingsRepository) }
 
     override fun onCreate() {
@@ -66,6 +73,9 @@ class MyFinanceApp : Application() {
             override fun onStart(owner: LifecycleOwner) {
                 appLock.onAppOpened()
                 appScope.launch { recurringRepository.addDue() }
+                if (settingsRepository.settings.value.checkForUpdates) {
+                    appScope.launch { updateRepository.checkIfDue() }
+                }
             }
 
             override fun onStop(owner: LifecycleOwner) = appLock.onAppClosed()

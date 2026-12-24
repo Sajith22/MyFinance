@@ -47,6 +47,7 @@ import com.sajith.myfinance.lock.AppLock
 import com.sajith.myfinance.ui.Routes
 import com.sajith.myfinance.ui.SettingsViewModel
 import com.sajith.myfinance.ui.UiMessage
+import com.sajith.myfinance.ui.UpdateViewModel
 import com.sajith.myfinance.ui.components.ChoiceDialog
 import com.sajith.myfinance.ui.components.LocalMessages
 import com.sajith.myfinance.ui.components.Messages
@@ -55,6 +56,7 @@ import com.sajith.myfinance.ui.components.SectionTitle
 import com.sajith.myfinance.ui.components.ShowMessages
 import com.sajith.myfinance.ui.components.SwitchRow
 import com.sajith.myfinance.ui.components.TimeDialog
+import com.sajith.myfinance.ui.components.openDownloadPage
 import com.sajith.myfinance.ui.labelOf
 import java.text.DateFormat
 import java.util.Calendar
@@ -134,6 +136,14 @@ fun MoreScreen(onOpen: (route: String) -> Unit) {
             SettingRow(stringResource(R.string.export_pdf), stringResource(R.string.export_pdf_text)) {
                 choosing = Choosing.PDF_PERIOD
             }
+
+            SectionTitle(stringResource(R.string.updates))
+            UpdateRow()
+            SwitchRow(
+                stringResource(R.string.update_auto),
+                settings.checkForUpdates,
+                stringResource(R.string.update_auto_text)
+            ) { isOn -> viewModel.change { it.copy(checkForUpdates = isOn) } }
         }
     }
 
@@ -195,6 +205,31 @@ private fun AppLockRow(settings: AppSettings, viewModel: SettingsViewModel) {
         } else {
             viewModel.change { it.copy(appLock = false) }
         }
+    }
+}
+
+/** Checks for a newer version, or downloads the one that was found. */
+@Composable
+private fun UpdateRow() {
+    val viewModel: UpdateViewModel = viewModel(factory = UpdateViewModel.Factory)
+    val available by viewModel.available.collectAsStateWithLifecycle()
+    val isChecking by viewModel.isChecking.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val messages = LocalMessages.current
+    ShowMessages(viewModel.messages)
+
+    val newVersion = available
+    val installed = stringResource(R.string.update_current, viewModel.currentVersion)
+    if (newVersion != null) {
+        SettingRow(stringResource(R.string.update_download_version, newVersion), installed) {
+            openDownloadPage(context, messages)
+        }
+    } else {
+        SettingRow(
+            stringResource(R.string.update_check),
+            if (isChecking) stringResource(R.string.update_checking) else installed,
+            viewModel::check
+        )
     }
 }
 

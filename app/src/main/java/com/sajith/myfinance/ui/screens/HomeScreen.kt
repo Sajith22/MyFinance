@@ -58,6 +58,7 @@ import com.sajith.myfinance.ui.HomeUiState
 import com.sajith.myfinance.ui.HomeViewModel
 import com.sajith.myfinance.ui.QuickAddViewModel
 import com.sajith.myfinance.ui.UiMessage
+import com.sajith.myfinance.ui.UpdateViewModel
 import com.sajith.myfinance.ui.accountLabel
 import com.sajith.myfinance.ui.categoryLabel
 import com.sajith.myfinance.ui.components.AmountEntry
@@ -70,6 +71,7 @@ import com.sajith.myfinance.ui.components.Screen
 import com.sajith.myfinance.ui.components.TransactionItem
 import com.sajith.myfinance.ui.components.formatDate
 import com.sajith.myfinance.ui.components.listPadding
+import com.sajith.myfinance.ui.components.openDownloadPage
 import kotlinx.coroutines.launch
 
 /** The dashboard: balance, accounts, this month's budget and every transaction by day. */
@@ -85,6 +87,8 @@ fun HomeScreen(
 ) {
     val viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
     val quickAddViewModel: QuickAddViewModel = viewModel(factory = QuickAddViewModel.Factory)
+    val updateViewModel: UpdateViewModel = viewModel(factory = UpdateViewModel.Factory)
+    val newVersion by updateViewModel.toAnnounce.collectAsStateWithLifecycle()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val messages = LocalMessages.current
     val context = LocalContext.current
@@ -122,6 +126,11 @@ fun HomeScreen(
         val days = remember(current.transactions) { current.transactions.groupBy { formatDate(it.date) } }
         val accounts = current.accounts.map { it.account }
         LazyColumn(contentPadding = listPadding(padding)) {
+            newVersion?.let { version ->
+                item("update") {
+                    UpdateCard(version, { openDownloadPage(context, messages) }, updateViewModel::dismiss)
+                }
+            }
             item("summary") { Summary(current, onAccounts, onBudget) }
             if (current.transactions.isEmpty()) {
                 item("empty") {
@@ -168,6 +177,23 @@ fun HomeScreen(
         }
     }
 }
+
+/** Tells the user there's a newer version of the app. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun UpdateCard(version: String, onDownload: () -> Unit, onDismiss: () -> Unit) =
+    AppCard(Modifier.padding(bottom = 12.dp)) {
+        Text(stringResource(R.string.update_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.update_text, version),
+            Modifier.padding(top = 4.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FlowRow(Modifier.align(Alignment.End)) {
+            TextButton(onDismiss) { Text(stringResource(R.string.update_later)) }
+            TextButton(onDownload) { Text(stringResource(R.string.update_download)) }
+        }
+    }
 
 @Composable
 private fun Summary(state: HomeUiState, onAccounts: () -> Unit, onBudget: () -> Unit) {
